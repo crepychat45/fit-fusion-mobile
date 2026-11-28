@@ -46,7 +46,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { AIChatAssistant } from "./chat/ai-chat-assistant";
-import { SecurePaymentGateway } from "./chat/secure-payment-gateway";
 import { AISecuritySystem } from "./chat/ai-security-system";
 import { EnhancedSecurityCenter } from "./enhanced-security-center";
 
@@ -139,7 +138,6 @@ export function AIChatbot() {
   const [secureMode, setSecureMode] = useState(true);
   const [encryptionEnabled, setEncryptionEnabled] = useState(true);
   const [showAIAssistant, setShowAIAssistant] = useState(false);
-  const [showPaymentGateway, setShowPaymentGateway] = useState(false);
   const [showSecuritySystem, setShowSecuritySystem] = useState(false);
   const [showAIFeatures, setShowAIFeatures] = useState(false);
   const [showSecurityCenter, setShowSecurityCenter] = useState(false);
@@ -303,7 +301,7 @@ export function AIChatbot() {
     {
       text: "Premium",
       icon: <CreditCard className="h-3 w-3" />,
-      action: () => setShowPaymentGateway(true),
+      action: () => { window.location.assign("/subscription"); },
     },
     { text: "My stats", icon: <BarChart className="h-3 w-3" /> },
     { text: "Workout tips", icon: <Dumbbell className="h-3 w-3" /> },
@@ -565,16 +563,6 @@ export function AIChatbot() {
             <DialogTitle>Advanced AI Chat Assistant</DialogTitle>
           </DialogHeader>
           <AIChatAssistant onClose={() => setShowAIAssistant(false)} />
-        </DialogContent>
-      </Dialog>
-
-      {/* Payment Gateway Dialog */}
-      <Dialog open={showPaymentGateway} onOpenChange={setShowPaymentGateway}>
-        <DialogContent className="max-w-6xl h-[80vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Secure Payment Gateway</DialogTitle>
-          </DialogHeader>
-          <SecurePaymentGateway onClose={() => setShowPaymentGateway(false)} />
         </DialogContent>
       </Dialog>
 

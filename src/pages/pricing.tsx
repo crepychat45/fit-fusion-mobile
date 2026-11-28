@@ -22,8 +22,8 @@ const Pricing = () => (
         </div>
       ))}
     </div>
-    <p>Subscriptions renew automatically until cancelled and come with a 30-day money-back guarantee — see our <Link to="/refund-policy">Refund Policy</Link>. Payments are handled by Paddle, our Merchant of Record.</p>
-    <p><Link to="/subscription">Sign in to subscribe</Link></p>
+    <p>Online payments are not available yet, so no plan can be purchased right now. When checkout opens, Premium will activate only after a verified payment. See our <Link to="/refund-policy">Refund Policy</Link>.</p>
+    <p><Link to="/subscription">View Premium plans</Link></p>
   </LegalPage>
 );
 
