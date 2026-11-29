@@ -1,3 +1,18 @@
+# Premium ecosystem upgrade — current request
+- [ ] Audit every subsystem in the existing app; track confirmed defects separately from unverified capabilities
+- [ ] Configure Indian UPI provider (user confirmed Indian UPI; do not reconnect Paddle)
+- [ ] Repair subscription status handling, webhook replay protection and account mapping
+- [ ] Centralize existing configured INR prices and align public benefits with working member tools
+- [ ] Verify subscription isolation, expiry, trial and past-due rules with regression tests
+- [ ] Verify billing UI with an authenticated account; real purchase requires selected provider connection
+- [ ] Audit and extend AI personalization, server quotas and recorded-data reports
+- [ ] Audit and extend workout set logging, resume safety and offline deduplication
+- [ ] Audit and extend nutrition, health and recovery persistence and validated inputs
+- [ ] Audit community privacy/moderation, notifications and admin authorization
+- [ ] Audit Settings consumers, dashboard data, accessibility and performance
+- [ ] Audit PWA lifecycle, Android permissions, CI and native billing distribution requirements
+- [ ] Run relevant tests and document remaining external requirements without claiming production readiness
+
 # FitxFusion 8.1 roadmap
 ## Premium checkout and studio follow-up (2026-11-17)
 - [x] Rechecked connections; removed misleading locked payment tiles and added payment help
