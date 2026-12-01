@@ -1,13 +1,7 @@
 import { Link } from "react-router-dom";
 import { LegalPage } from "@/components/legal/legal-page";
-
-const plans = [
-  { name: "Starter", monthly: 149, yearly: 1499, desc: "Ad-free workouts and core tracking." },
-  { name: "Pro", monthly: 299, yearly: 2999, desc: "Full workout library, advanced progress analytics and AI coach." },
-  { name: "Elite", monthly: 599, yearly: 5999, desc: "Everything in Pro plus personalised plans and priority support." },
-  { name: "Ultimate", monthly: 999, yearly: 9999, desc: "Every feature, all future Premium content and top-priority support." },
-];
-const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+import { PLAN_CATALOG as plans, formatINR as inr } from "@/lib/plan-catalog";
+import { planBenefits } from "@/lib/premium-access";
 
 const Pricing = () => (
   <LegalPage title="Pricing">
@@ -18,7 +12,8 @@ const Pricing = () => (
           <h2 className="!mt-0">{p.name}</h2>
           <p className="mt-2 text-2xl font-bold text-foreground">{inr(p.monthly)}<span className="text-sm font-normal text-muted-foreground"> / month</span></p>
           <p className="text-muted-foreground">or {inr(p.yearly)} / year</p>
-          <p className="mt-3 text-muted-foreground">{p.desc}</p>
+          <p className="mt-3 text-muted-foreground">{p.tagline}</p>
+          <ul className="mt-3 space-y-1 text-sm">{planBenefits(p.id).map(benefit => <li key={benefit}>{benefit}</li>)}</ul>
         </div>
       ))}
     </div>

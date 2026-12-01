@@ -5,13 +5,14 @@ import { getPaddleEnvironment, isPaymentsConfigured, openBillingPortal } from "@
 import { useEnhancedAuth } from "@/hooks/use-enhanced-auth";
 import { activePlan, hasMemberTool, isPlanId, type PlanId, type BillingCycle, type MemberTool } from "@/lib/premium-access";
 export type { PlanId, BillingCycle } from "@/lib/premium-access";
-export type SubStatus = "active" | "cancelled" | "expired";
+export type SubStatus = "active" | "trialing" | "past_due" | "cancelled" | "paused" | "expired" | "refunded";
 export interface Subscription {
   id: string; user_id: string; plan_id: PlanId; plan_name: string;
   billing_cycle: BillingCycle; price_inr: number; status: SubStatus;
   payment_method: string | null; transaction_id: string | null;
   started_at: string; expires_at: string; auto_renew: boolean;
   cancelled_at: string | null; environment: string;
+  trial_expires_at: string | null; grace_expires_at: string | null;
 }
 
 // Share one filtered realtime subscription across all consumers of the same account.
@@ -50,7 +51,7 @@ export function useSubscription() {
       if (!userId) return null;
       const { data, error } = await supabase.from("user_subscriptions").select("*")
         .eq("user_id", userId).eq("environment", environment)
-        .order("expires_at", { ascending: false }).limit(1).abortSignal(signal).maybeSingle();
+        .order("updated_at", { ascending: false }).order("id", { ascending: false }).limit(1).abortSignal(signal).maybeSingle();
       if (error) throw error;
       if (!data || !isPlanId(data.plan_id)) return null;
       return data as Subscription;
@@ -66,9 +67,13 @@ export function useSubscription() {
   const subscription = !query.isError && userId && query.data?.user_id === userId ? query.data : null;
   useEffect(() => {
     setNow(Date.now());
-    const expiry = subscription ? Date.parse(subscription.expires_at) : NaN;
+    const expiry = subscription ? Math.min(Date.parse(subscription.expires_at),
+      subscription.status === "trialing" ? Date.parse(subscription.trial_expires_at ?? "") : Infinity,
+      subscription.status === "past_due" ? Date.parse(subscription.grace_expires_at ?? "") : Infinity) : NaN;
     if (!Number.isFinite(expiry)) return;
-    const timer = window.setTimeout(() => setNow(Date.now()), Math.max(0, Math.min(60_000, expiry - Date.now() + 1)));
+    // An expired record must not create a zero-delay state-update loop.
+    if (expiry <= Date.now()) return;
+    const timer = window.setTimeout(() => setNow(Date.now()), Math.max(1, Math.min(60_000, expiry - Date.now() + 1)));
     return () => window.clearTimeout(timer);
   }, [subscription, now]);
   const plan = activePlan(subscription, userId, environment, now);

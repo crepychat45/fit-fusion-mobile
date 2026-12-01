@@ -51,6 +51,9 @@ jobs:
       - name: Typecheck
         run: bunx tsc --noEmit
 
+      - name: Run regression tests
+        run: bun run test -- --maxWorkers=2 --minWorkers=1
+
       - name: Run linter
         run: bun run lint
         continue-on-error: true

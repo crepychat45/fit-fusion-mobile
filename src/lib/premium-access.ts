@@ -1,6 +1,6 @@
-export const PLAN_IDS = ["starter", "pro", "elite", "ultimate"] as const;
-export type PlanId = typeof PLAN_IDS[number];
-export type BillingCycle = "monthly" | "yearly";
+import { PLAN_IDS, type PlanId } from "../../supabase/functions/_shared/plan-catalog";
+export { PLAN_IDS } from "../../supabase/functions/_shared/plan-catalog";
+export type { PlanId, BillingCycle } from "../../supabase/functions/_shared/plan-catalog";
 export const MEMBER_TOOLS = {
   activitySummary: { label: "Member activity summary", tier: "starter" },
   workoutMix: { label: "Workout variety breakdown", tier: "starter" },
@@ -22,13 +22,18 @@ export interface PaidAccessRecord {
   status: string;
   expires_at: string;
   environment?: string;
+  trial_expires_at?: string | null;
+  grace_expires_at?: string | null;
 }
 export function isPlanId(value: unknown): value is PlanId {
   return PLAN_IDS.some(plan => plan === value);
 }
 export function activePlan(record: PaidAccessRecord | null, userId: string | null, environment: string, now = Date.now()): PlanId | null {
   if (!record || !userId || record.user_id !== userId || record.environment !== environment || !isPlanId(record.plan_id)) return null;
-  // A cancelled renewal keeps access for the already-paid period. Refunds/expired/past-due do not.
+  // Trial/grace dates must be explicitly issued by the server, never invented by the browser.
+  if (record.status === "trialing") return Date.parse(record.trial_expires_at ?? "") > now && Date.parse(record.expires_at) > now ? record.plan_id : null;
+  if (record.status === "past_due") return Date.parse(record.grace_expires_at ?? "") > now && Date.parse(record.expires_at) > now ? record.plan_id : null;
+  // Cancelling renewal retains only the already-paid period. Refunds and pauses do not.
   if (record.status !== "active" && record.status !== "cancelled") return null;
   return Date.parse(record.expires_at) > now ? record.plan_id : null;
 }

@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.1"
   }
   public: {
     Tables: {
@@ -156,6 +156,43 @@ export type Database = {
           title?: string
           updated_at?: string
           version?: string
+        }
+        Relationships: []
+      }
+      billing_events: {
+        Row: {
+          created_at: string
+          environment: string
+          event_at: string
+          event_id: string
+          id: string
+          processing_status: string
+          provider: string
+          subscription_reference: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          environment: string
+          event_at: string
+          event_id: string
+          id?: string
+          processing_status?: string
+          provider: string
+          subscription_reference: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          environment?: string
+          event_at?: string
+          event_id?: string
+          id?: string
+          processing_status?: string
+          provider?: string
+          subscription_reference?: string
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -853,6 +890,7 @@ export type Database = {
           currency: string
           environment: string
           expires_at: string
+          grace_expires_at: string | null
           id: string
           paddle_customer_id: string | null
           paddle_subscription_id: string | null
@@ -860,9 +898,11 @@ export type Database = {
           plan_id: string
           plan_name: string
           price_inr: number
+          provider_event_at: string | null
           started_at: string
           status: string
           transaction_id: string | null
+          trial_expires_at: string | null
           updated_at: string
           user_id: string
         }
@@ -875,6 +915,7 @@ export type Database = {
           currency?: string
           environment?: string
           expires_at: string
+          grace_expires_at?: string | null
           id?: string
           paddle_customer_id?: string | null
           paddle_subscription_id?: string | null
@@ -882,9 +923,11 @@ export type Database = {
           plan_id: string
           plan_name: string
           price_inr: number
+          provider_event_at?: string | null
           started_at?: string
           status?: string
           transaction_id?: string | null
+          trial_expires_at?: string | null
           updated_at?: string
           user_id: string
         }
@@ -896,6 +939,7 @@ export type Database = {
           currency?: string
           environment?: string
           expires_at?: string
+          grace_expires_at?: string | null
           id?: string
           paddle_customer_id?: string | null
           paddle_subscription_id?: string | null
@@ -903,9 +947,11 @@ export type Database = {
           plan_id?: string
           plan_name?: string
           price_inr?: number
+          provider_event_at?: string | null
           started_at?: string
           status?: string
           transaction_id?: string | null
+          trial_expires_at?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -1037,6 +1083,16 @@ export type Database = {
           msg_id: number
           read_ct: number
         }[]
+      }
+      reconcile_legacy_billing_event: {
+        Args: {
+          p_environment: string
+          p_event_id: string
+          p_occurred_at: string
+          p_patch: Json
+          p_subscription_id: string
+        }
+        Returns: string
       }
       search_chat_contacts: {
         Args: { _query?: string }

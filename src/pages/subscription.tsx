@@ -8,15 +8,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MobileNav } from "@/components/mobile-nav";
 import { useSubscription, type PlanId, type BillingCycle } from "@/hooks/use-subscription";
 import { planBenefits } from "@/lib/premium-access";
+import { PLAN_CATALOG as plans, formatINR as inr, yearlySavings } from "@/lib/plan-catalog";
 
 const MemberTools = lazy(() => import("@/components/member-tools").then(module => ({ default: module.MemberTools })));
-const plans: { id: PlanId; name: string; monthly: number; yearly: number; tagline: string }[] = [
-  { id: "starter", name: "Starter", monthly: 149, yearly: 1499, tagline: "Your training, organised" },
-  { id: "pro", name: "Pro", monthly: 299, yearly: 2999, tagline: "Compare, plan and export" },
-  { id: "elite", name: "Elite", monthly: 599, yearly: 5999, tagline: "A deeper view of your training" },
-  { id: "ultimate", name: "Ultimate", monthly: 999, yearly: 9999, tagline: "The full member training studio" },
-];
-const inr = (n: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
 
 export default function SubscriptionPage() {
   const navigate = useNavigate();
@@ -57,7 +51,7 @@ export default function SubscriptionPage() {
           <div className="flex flex-wrap items-center justify-between gap-4"><h2 className="text-xl font-semibold">Choose your plan</h2><Tabs value={cycle} onValueChange={v => setCycle(v as BillingCycle)}><TabsList><TabsTrigger value="monthly">Monthly</TabsTrigger><TabsTrigger value="yearly">Yearly</TabsTrigger></TabsList></Tabs></div>
           <div className="grid items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {plans.map(p => <Card key={p.id} className={p.id === "pro" ? "flex flex-col border-primary/50 bg-primary/5" : "flex flex-col bg-card/70 backdrop-blur-lg"}>
-              <CardHeader><div className="flex items-center justify-between"><CardTitle className="text-xl">{p.name}</CardTitle>{p.id === "pro" && <Badge variant="secondary">Pro</Badge>}</div><p className="text-sm text-muted-foreground">{p.tagline}</p><div className="pt-3"><span className="text-3xl font-bold">{inr(p[cycle])}</span><span className="ml-1 text-xs text-muted-foreground">/{cycle === "monthly" ? "month" : "year"}</span>{cycle === "yearly" && <p className="mt-2 text-xs text-primary">Save {inr(p.monthly * 12 - p.yearly)} vs monthly</p>}</div></CardHeader>
+              <CardHeader><div className="flex items-center justify-between"><CardTitle className="text-xl">{p.name}</CardTitle>{p.id === "pro" && <Badge variant="secondary">Recommended</Badge>}</div><p className="text-sm text-muted-foreground">{p.tagline}</p><div className="pt-3"><span className="text-3xl font-bold">{inr(p[cycle])}</span><span className="ml-1 text-xs text-muted-foreground">/{cycle === "monthly" ? "month" : "year"}</span>{cycle === "yearly" && <p className="mt-2 text-xs text-primary">Save {inr(yearlySavings(p).amount)} ({yearlySavings(p).percent}%) vs monthly</p>}</div></CardHeader>
               <CardContent className="flex flex-1 flex-col"><ul className="mb-6 space-y-2 text-sm">{planBenefits(p.id).map(benefit => <li key={benefit} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><span>{benefit}</span></li>)}</ul><Button variant={p.id === "pro" ? "default" : "outline"} className="mt-auto w-full" disabled={loading || plan === p.id} onClick={() => select(p.id)}>{plan === p.id ? "Current plan" : `Choose ${p.name}`}</Button></CardContent>
             </Card>)}
           </div>
