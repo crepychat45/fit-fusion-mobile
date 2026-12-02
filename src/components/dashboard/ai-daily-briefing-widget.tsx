@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { toast } from "sonner";
+import { useNavigate } from "react-router-dom";
+import { readJson } from "@/lib/safe-storage";
 
 type Energy = 1 | 2 | 3 | 4 | 5;
 
@@ -39,12 +41,12 @@ function briefingFor(part: string, energy: Energy) {
     ],
     Night: [
       "Prioritize sleep. A 4-min breathing session lowers HR variability.",
-      "Light stretch + magnesium. Avoid caffeine past this hour.",
+      "Try a comfortable stretch and prepare for rest.",
       "Prep gear for tomorrow's session, then wind down.",
     ],
     "Late Night": [
       "Rest is training. Aim for 7-9 hours of sleep tonight.",
-      "Screen dim + slow breathing will drop cortisol fast.",
+      "Dim your screen if comfortable and take a quiet break.",
       "Skip the workout — a 3-min body scan is enough.",
     ],
   };
@@ -54,6 +56,7 @@ function briefingFor(part: string, energy: Energy) {
 }
 
 export const AiDailyBriefingWidget: React.FC = () => {
+  const navigate = useNavigate();
   const part = useMemo(getPartOfDay, []);
   const [energy, setEnergy] = useState<Energy>(3);
   const [focusRunning, setFocusRunning] = useState(false);
@@ -64,13 +67,13 @@ export const AiDailyBriefingWidget: React.FC = () => {
     try {
       const raw = localStorage.getItem(STORAGE_ENERGY);
       if (raw) {
-        const parsed = JSON.parse(raw);
+        const parsed = readJson<{ date?: string; value?: Energy }>(STORAGE_ENERGY, {});
         const today = new Date().toDateString();
-        if (parsed.date === today) setEnergy(parsed.value as Energy);
+        if (parsed.date === today && parsed.value && parsed.value >= 1 && parsed.value <= 5) setEnergy(parsed.value);
       }
       const focusRaw = localStorage.getItem(STORAGE_FOCUS);
       if (focusRaw) {
-        const parsed = JSON.parse(focusRaw);
+        const parsed = readJson<{ date?: string; count?: number }>(STORAGE_FOCUS, {});
         if (parsed.date === new Date().toDateString()) setSessionsToday(parsed.count || 0);
       }
     } catch {}
@@ -119,8 +122,8 @@ export const AiDailyBriefingWidget: React.FC = () => {
           </div>
           <div className="flex-1">
             <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
-              AI Daily Briefing
-              <Badge variant="outline" className="text-[9px] px-1.5 py-0">BETA</Badge>
+              Daily check-in
+              <Badge variant="outline" className="text-[9px] px-1.5 py-0">Daily tip</Badge>
             </h2>
             <p className="text-[11px] text-muted-foreground flex items-center gap-1">
               <PartIcon className="h-3 w-3" /> {part.label} • {new Date().toLocaleDateString(undefined, { weekday: "long" })}
@@ -143,7 +146,8 @@ export const AiDailyBriefingWidget: React.FC = () => {
           </div>
           <div className="grid grid-cols-5 gap-1.5">
             {([1, 2, 3, 4, 5] as Energy[]).map((v) => (
-              <button
+              <Button
+                variant="outline"
                 key={v}
                 onClick={() => setEnergyValue(v)}
                 className={`h-8 rounded-lg text-[11px] font-semibold transition-all border ${
@@ -154,7 +158,7 @@ export const AiDailyBriefingWidget: React.FC = () => {
                 aria-label={`Energy ${v}`}
               >
                 {v}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
@@ -199,10 +203,10 @@ export const AiDailyBriefingWidget: React.FC = () => {
         <Button
           size="sm"
           variant="outline"
-          onClick={() => toast.info("Suggested workout applied", { description: briefing })}
+          onClick={() => navigate("/workouts")}
           className="w-full h-8 rounded-lg text-xs"
         >
-          <Dumbbell className="h-3 w-3 mr-1" /> Apply Suggestion
+          <Dumbbell className="h-3 w-3 mr-1" /> Find a workout
         </Button>
       </div>
     </motion.div>

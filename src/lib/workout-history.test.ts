@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { addSession, computeStats, computeStreaks, getSessions, type WorkoutSessionRecord } from "./workout-history";
+import { addSession, computeStats, computeStreaks, getSessions, mergeSessionRecords, sessionsForUser, type WorkoutSessionRecord } from "./workout-history";
 
 const rec = (id: string, iso: string, workoutId = "w1"): WorkoutSessionRecord => ({
   id, workoutId, workoutTitle: workoutId, startedAt: iso, completedAt: iso, durationSec: 600,
@@ -18,6 +18,20 @@ describe("workout history", () => {
     expect(addSession(rec("s1", new Date().toISOString()))).toBe(true);
     expect(addSession(rec("s1", new Date().toISOString()))).toBe(false);
     expect(getSessions()).toHaveLength(1);
+  });
+
+  it("preserves an offline session when cloud history arrives", () => {
+    const local = { ...rec("offline", "2026-12-01T12:00:00Z"), userId: "a", syncState: "pending" as const };
+    const cloud = { ...rec("cloud", "2026-12-01T13:00:00Z"), userId: "a", syncState: "synced" as const };
+    expect(mergeSessionRecords([local], [cloud]).map(session => session.id)).toEqual(["cloud", "offline"]);
+    expect(mergeSessionRecords([local], [local])).toHaveLength(1);
+  });
+
+  it("does not show another account's workouts", () => {
+    const a = { ...rec("a", "2026-12-01T12:00:00Z"), userId: "a" };
+    const b = { ...rec("b", "2026-12-01T12:00:00Z"), userId: "b" };
+    expect(sessionsForUser([a, b], "a").map(session => session.id)).toEqual(["a"]);
+    expect(sessionsForUser([a, b], null)).toEqual([]);
   });
 
   it("survives corrupted storage", () => {

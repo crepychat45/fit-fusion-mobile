@@ -1,4 +1,5 @@
 // Shared smartwatch state, pairing/sync flow, sensor hub, workout tracking
+import { readJson } from "@/lib/safe-storage";
 
 export type WatchFace = {
   id: string;
@@ -116,18 +117,18 @@ export const DEFAULT_STATE: WatchState = {
   firmwareVersion: "Unknown",
 };
 
+let liveWatchState: WatchState | null = null;
 export const loadState = (): WatchState => {
-  try {
-    const raw = localStorage.getItem(STATE_KEY);
-    const saved = raw ? JSON.parse(raw) as Partial<WatchState> : {};
-    // A Bluetooth connection cannot survive a page reload, even if a previous UI saved it.
-    return { ...DEFAULT_STATE, ...saved, connected: false, battery: 0, bleSignal: 0 };
-  } catch {
-    return DEFAULT_STATE;
-  }
+  const saved = readJson<Partial<WatchState>>(STATE_KEY, {});
+  const connected = isWatchConnected();
+  // Reloaded persisted state is never proof of connection; live driver state is.
+  return { ...DEFAULT_STATE, ...saved, ...(connected ? liveWatchState : {}), connected,
+    battery: connected ? liveWatchState?.battery ?? 0 : 0,
+    bleSignal: connected ? liveWatchState?.bleSignal ?? 0 : 0 };
 };
 
 export const saveState = (s: WatchState) => {
+  liveWatchState = isWatchConnected() ? s : null;
   localStorage.setItem(STATE_KEY, JSON.stringify(s));
   window.dispatchEvent(new Event(EVT));
 };
@@ -293,7 +294,8 @@ export const syncWatch = async (): Promise<WatchState> => {
     info = await readAll((s, c) => BleClient.read(id, s, c));
     try { signal = rssiToPercent(await BleClient.readRssi(id)); } catch { /* optional */ }
   } else {
-    const server = webServer!;
+    const server = webServer;
+    if (!server) throw new Error("The Bluetooth connection ended. Connect again.");
     info = await readAll(async (s, c) => (await (await server.getPrimaryService(s)).getCharacteristic(c)).readValue());
   }
   const next = { ...loadState(), connected: true, battery: info.battery, bleSignal: signal, firmwareVersion: info.firmware || loadState().firmwareVersion, lastSync: Date.now() };
@@ -507,9 +509,6 @@ export type DialerState = {
 export const DEFAULT_DIALER: DialerState = {
   contacts: [
     { id: "c1", name: "Emergency Services", number: "112", favorite: true, emoji: "🚨" },
-    { id: "c2", name: "Home", number: "+91 98765 43210", favorite: true, emoji: "🏠" },
-    { id: "c3", name: "Coach", number: "+91 87654 32109", favorite: false, emoji: "🏋️" },
-    { id: "c4", name: "Doctor", number: "+91 76543 21098", favorite: true, emoji: "🩺" },
   ],
   callLog: [],
   emergencyNumber: "112",
@@ -751,17 +750,10 @@ export const saveAdvanced = (a: AdvancedSettings) => {
   window.dispatchEvent(new Event(EVT));
 };
 
-export const triggerEmergencySOS = (config: SecurityConfig): Promise<void> => {
-  return new Promise((resolve) => {
-    // Simulated SOS trigger; would dispatch to native/emergency APIs on real device.
-    const payload = {
-      number: config.emergencyContacts[0] || "112",
-      shareLocation: config.shareLocationOnSOS,
-      medicalId: config.medicalId,
-      timestamp: Date.now(),
-    };
-    console.info("[FitFusion SOS] Triggered", payload);
-    setTimeout(resolve, 500);
-  });
+export const triggerEmergencySOS = async (config: SecurityConfig): Promise<void> => {
+  const number = (config.emergencyContacts[0] || "112").replace(/[^+0-9]/g, "");
+  if (!number) throw new Error("Set a valid emergency number first.");
+  // Open the phone dialer only; the app cannot verify a call or share medical/location data.
+  window.location.href = `tel:${encodeURIComponent(number)}`;
 };
 

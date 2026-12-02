@@ -19,6 +19,7 @@ export interface WorkoutSessionRecord {
   estimatedCalories?: number;
   status: SessionStatus;
   notes?: string;
+  syncState?: "pending" | "synced";
 }
 
 export interface WorkoutLibraryState {
@@ -79,6 +80,30 @@ export function addSession(rec: WorkoutSessionRecord): boolean {
     try { window.dispatchEvent(new Event(HISTORY_EVENT)); } catch { /* noop */ }
   }
   return ok;
+}
+
+export function sessionsForUser(sessions: WorkoutSessionRecord[], userId: string | null) {
+  return sessions.filter(session => userId ? session.userId === userId : !session.userId);
+}
+
+export function mergeSessionRecords(local: WorkoutSessionRecord[], incoming: WorkoutSessionRecord[]) {
+  const merged = new Map(local.map(session => [session.id, session]));
+  for (const session of incoming) {
+    if (!isRecord(session)) continue;
+    // Never discard a pending device record during cloud hydration.
+    if (merged.get(session.id)?.syncState !== "pending") merged.set(session.id, session);
+  }
+  return [...merged.values()].sort((a, b) => Date.parse(b.completedAt) - Date.parse(a.completedAt));
+}
+
+export function mergeCloudSessions(incoming: WorkoutSessionRecord[]) {
+  const next = mergeSessionRecords(getSessions(), incoming);
+  if (writeJson(HISTORY_KEY, next)) window.dispatchEvent(new Event(HISTORY_EVENT));
+}
+
+export function markSessionSynced(id: string) {
+  const next = getSessions().map(session => session.id === id ? { ...session, syncState: "synced" as const } : session);
+  if (writeJson(HISTORY_KEY, next)) window.dispatchEvent(new Event(HISTORY_EVENT));
 }
 
 export function getLibrary(): WorkoutLibraryState {

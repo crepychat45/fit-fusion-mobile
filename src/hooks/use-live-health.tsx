@@ -1,5 +1,8 @@
 import { safeJsonParse } from "@/lib/safe-storage";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEnhancedAuth } from "@/hooks/use-enhanced-auth";
+import { dayKey as calendarDayKey, computeStreaks } from "@/lib/workout-history";
 import { supabase } from "@/integrations/supabase/client";
 import { sensorHub, loadState, EVT, type SensorReading } from "@/lib/smartwatch";
 
@@ -28,7 +31,7 @@ export type LiveHealth = {
   signedIn: boolean;
 };
 
-const dayKey = (d = new Date()) => d.toISOString().slice(0, 10);
+const dayKey = (d = new Date()) => calendarDayKey(d);
 const WATER_KEY = "fitfusion.water";
 const GOAL_KEY = "fitfusion.weeklyGoal";
 
@@ -44,9 +47,27 @@ const readWater = () => {
 export function useLiveHealth() {
   const [reading, setReading] = useState<SensorReading>(sensorHub.current);
   const [watch, setWatch] = useState(loadState());
-  const [sessions, setSessions] = useState<{ completed_at: string; duration_minutes: number | null; calories_burned: number | null }[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [userId, setUserId] = useState<string | null>(null);
+  const { user, loading: authLoading } = useEnhancedAuth();
+  const userId = user?.id ?? null;
+  const client = useQueryClient();
+  const query = useQuery({
+    queryKey: ["health-history", userId], enabled: Boolean(userId) && !authLoading,
+    staleTime: 15000, refetchOnReconnect: true, refetchOnWindowFocus: true, refetchInterval: 60000,
+    queryFn: async ({ signal }) => {
+      const all: { completed_at: string; duration_minutes: number | null; calories_burned: number | null }[] = [];
+      for (let offset = 0; ; offset += 1000) {
+        const { data, error } = await supabase.from("workout_sessions").select("completed_at,duration_minutes,calories_burned")
+          .eq("user_id", userId ?? "").order("completed_at", { ascending: false }).order("id")
+          .range(offset, offset + 999).abortSignal(signal);
+        if (error) throw error;
+        all.push(...(data ?? []));
+        if (!data || data.length < 1000) break;
+      }
+      return all;
+    },
+  });
+  const sessions = query.data ?? [];
+  const loading = authLoading || (Boolean(userId) && query.isPending);
   const [waterMl, setWaterMl] = useState<number>(readWater());
   const [weeklyGoal, setWeeklyGoalState] = useState<number>(() => Number(localStorage.getItem(GOAL_KEY)) || 4);
 
@@ -57,34 +78,16 @@ export function useLiveHealth() {
     return () => window.removeEventListener(EVT, on);
   }, []);
 
-  const load = useCallback(async (uid: string) => {
-    const since = new Date(Date.now() - 60 * 86400000).toISOString();
-    const { data } = await supabase
-      .from("workout_sessions")
-      .select("completed_at,duration_minutes,calories_burned")
-      .eq("user_id", uid)
-      .gte("completed_at", since)
-      .order("completed_at", { ascending: false });
-    setSessions(data ?? []);
-    setLoading(false);
-  }, []);
-
   useEffect(() => {
-    let channel: ReturnType<typeof supabase.channel> | null = null;
-    supabase.auth.getUser().then(({ data }) => {
-      const uid = data.user?.id ?? null;
-      setUserId(uid);
-      if (!uid) return setLoading(false);
-      load(uid);
-      channel = supabase
-        .channel(`live-health-${uid}-${crypto.randomUUID()}`)
-        .on("postgres_changes", { event: "*", schema: "public", table: "workout_sessions", filter: `user_id=eq.${uid}` }, () => load(uid))
-        .subscribe();
-    });
-    return () => {
-      if (channel) supabase.removeChannel(channel);
-    };
-  }, [load]);
+    if (!userId) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const refresh = () => { clearTimeout(timer); timer = setTimeout(() => void client.invalidateQueries({ queryKey: ["health-history", userId] }), 150); };
+    const channel = supabase.channel(`live-health-${userId}-${crypto.randomUUID()}`)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "workout_sessions", filter: `user_id=eq.${userId}` }, refresh)
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "workout_sessions", filter: `user_id=eq.${userId}` }, refresh)
+      .subscribe(status => { if (status === "SUBSCRIBED") refresh(); });
+    return () => { clearTimeout(timer); void supabase.removeChannel(channel); };
+  }, [userId, client]);
 
   const addWater = (ml: number) => {
     try {
@@ -103,25 +106,14 @@ export function useLiveHealth() {
   };
 
   const today = dayKey();
-  const todays = sessions.filter((s) => s.completed_at.slice(0, 10) === today);
+  const todays = sessions.filter((s) => dayKey(new Date(s.completed_at)) === today);
   const weekStart = Date.now() - 7 * 86400000;
-  const days = new Set(sessions.map((s) => s.completed_at.slice(0, 10)));
-  let streak = 0;
-  const cursor = new Date();
-  if (!days.has(dayKey(cursor))) cursor.setDate(cursor.getDate() - 1);
-  while (days.has(dayKey(cursor))) {
-    streak++;
-    cursor.setDate(cursor.getDate() - 1);
-  }
-
-  const sortedDays = [...days].sort();
-  let best = 0, run = 0, prev: number | null = null;
-  for (const d of sortedDays) {
-    const t = new Date(d).getTime();
-    run = prev !== null && t - prev === 86400000 ? run + 1 : 1;
-    best = Math.max(best, run);
-    prev = t;
-  }
+  const days = new Set(sessions.map((s) => dayKey(new Date(s.completed_at))));
+  const { current: streak, longest: best } = computeStreaks(sessions.map((session, index) => ({
+    id: String(index), workoutId: "recorded", workoutTitle: "Recorded workout",
+    startedAt: session.completed_at, completedAt: session.completed_at,
+    durationSec: (session.duration_minutes ?? 0) * 60, exercisesCompleted: [], totalExercises: 0, status: "completed" as const,
+  })));
   const monday = new Date();
   monday.setHours(0, 0, 0, 0);
   monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));

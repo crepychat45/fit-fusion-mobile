@@ -568,6 +568,49 @@ export type Database = {
         }
         Relationships: []
       }
+      nutrition_logs: {
+        Row: {
+          calories: number
+          carbs: number | null
+          consumed_on: string
+          created_at: string
+          fat: number | null
+          food: string
+          id: string
+          legacy_key: string | null
+          meal: string
+          protein: number | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          calories: number
+          carbs?: number | null
+          consumed_on: string
+          created_at?: string
+          fat?: number | null
+          food: string
+          id?: string
+          legacy_key?: string | null
+          meal: string
+          protein?: number | null
+          user_id: string
+        }
+        Update: {
+          calories?: number
+          carbs?: number | null
+          consumed_on?: string
+          created_at?: string
+          fat?: number | null
+          food?: string
+          id?: string
+          legacy_key?: string | null
+          meal?: string
+          protein?: number | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       post_comments: {
         Row: {
           content: string
@@ -1000,32 +1043,38 @@ export type Database = {
       workout_sessions: {
         Row: {
           calories_burned: number | null
+          client_session_id: string | null
           completed_at: string
           created_at: string
           duration_minutes: number | null
           id: string
           notes: string | null
+          session_details: Json | null
           user_id: string
           workout_plan_id: string | null
         }
         ComputedFields: never
         Insert: {
           calories_burned?: number | null
+          client_session_id?: string | null
           completed_at?: string
           created_at?: string
           duration_minutes?: number | null
           id?: string
           notes?: string | null
+          session_details?: Json | null
           user_id: string
           workout_plan_id?: string | null
         }
         Update: {
           calories_burned?: number | null
+          client_session_id?: string | null
           completed_at?: string
           created_at?: string
           duration_minutes?: number | null
           id?: string
           notes?: string | null
+          session_details?: Json | null
           user_id?: string
           workout_plan_id?: string | null
         }

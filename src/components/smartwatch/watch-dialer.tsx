@@ -27,7 +27,6 @@ import {
   loadDialer,
   saveDialer,
   loadSecurity,
-  triggerEmergencySOS,
   type WatchContact,
   type CallLogEntry,
   type DialerState,
@@ -135,7 +134,6 @@ export const WatchDialer: React.FC = () => {
   const sosCall = async () => {
     const sec = loadSecurity();
     const timer = setTimeout(async () => {
-      await triggerEmergencySOS(sec);
       startCall("Emergency", sec.emergencyContacts[0] || state.emergencyNumber);
     }, (sec.sosCountdown || 3) * 1000);
     toast.warning(`Emergency SOS in ${sec.sosCountdown || 3}s…`, {

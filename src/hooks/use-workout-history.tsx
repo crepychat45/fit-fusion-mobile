@@ -2,11 +2,18 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   HISTORY_EVENT, addSession, computeStats, getLibrary, getSessions, saveLibrary,
   type WorkoutLibraryState, type WorkoutSessionRecord,
+  sessionsForUser,
 } from "@/lib/workout-history";
+import { useEnhancedAuth } from "@/hooks/use-enhanced-auth";
+import { useWorkoutCloudSync } from "./use-workout-cloud-sync";
 
 /** Shared hook: every workout page reads sessions, favorites and queue from here. */
 export function useWorkoutHistory() {
-  const [sessions, setSessions] = useState<WorkoutSessionRecord[]>(() => getSessions());
+  const { user } = useEnhancedAuth();
+  const userId = user?.id ?? null;
+  useWorkoutCloudSync(userId);
+  const [allSessions, setSessions] = useState<WorkoutSessionRecord[]>(() => getSessions());
+  const sessions = useMemo(() => sessionsForUser(allSessions, userId), [allSessions, userId]);
   const [library, setLibrary] = useState<WorkoutLibraryState>(() => getLibrary());
 
   useEffect(() => {

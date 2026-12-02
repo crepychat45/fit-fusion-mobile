@@ -49,7 +49,7 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Typecheck
-        run: bunx tsc --noEmit
+        run: bunx tsc -b --noEmit
 
       - name: Run regression tests
         run: bun run test -- --maxWorkers=2 --minWorkers=1

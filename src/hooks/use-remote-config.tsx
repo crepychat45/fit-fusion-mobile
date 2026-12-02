@@ -8,6 +8,8 @@ import React, {
   useState,
 } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { APP_VERSION } from "@/lib/app-version";
+import { meetsMinimumVersion } from "@/lib/feature-version";
 
 export interface FeatureSwitch {
   feature_id: string;
@@ -146,8 +148,10 @@ export const RemoteConfigProvider: React.FC<{ children: React.ReactNode }> = ({ 
   }, [refresh]);
 
   const value = useMemo<RemoteConfigState>(() => {
-    const isFeatureEnabled = (featureId: string, fallback = true) =>
-      switches[featureId]?.is_enabled ?? fallback;
+    const isFeatureEnabled = (featureId: string, fallback = true) => {
+      const feature = switches[featureId];
+      return feature ? feature.is_enabled && meetsMinimumVersion(APP_VERSION, feature.min_app_version) : fallback;
+    };
     return {
       switches,
       content,

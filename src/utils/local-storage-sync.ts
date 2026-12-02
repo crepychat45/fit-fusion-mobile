@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 const PREFIXES = ["fitfusion-", "fitfusion."] as const;
 // SettingsProvider owns these keys; the legacy mirror must never hydrate them.
 const PROVIDER_KEYS = new Set(["sound-enabled", "sound-volume", "sound-pack", "haptic-enabled", "haptic-feedback", "export-format", "export-anonymized", "export-categories", "font-size", "language", "auto-sync", "cloud-backup", "notifications", "code-editor-enabled", "subscription-plan", "payment-method", "developer-options", "display-options", "unit-system", "compact-view", "show-calories", "show-heart-rate", "programming-languages", "theme"].map(key => `fitfusion-${key}`));
-export const isLegacyMirrorKey = (k: string) => PREFIXES.some((p) => k.startsWith(p)) && !PROVIDER_KEYS.has(k) && !/(token|secret|password|recovery|pin|biometric|profile|custom-sounds|backup)/i.test(k);
+export const isLegacyMirrorKey = (k: string) => PREFIXES.some((p) => k.startsWith(p)) && k !== "fitfusion-workout-history-v1" && !PROVIDER_KEYS.has(k) && !/(token|secret|password|recovery|pin|biometric|profile|custom-sounds|backup)/i.test(k);
 const matchesPrefix = isLegacyMirrorKey;
 const DEBOUNCE_MS = 900;
 

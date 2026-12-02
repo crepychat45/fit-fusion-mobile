@@ -3,8 +3,9 @@ import { useParams, useNavigate } from "react-router-dom";
 import { EnhancedWorkoutPlayer, type PlayerResult } from "@/components/workout/enhanced-workout-player";
 import { getAllWorkouts } from "@/data/workouts";
 import { useToast } from "@/hooks/use-toast";
-import { addSession } from "@/lib/workout-history";
-import { supabase } from "@/integrations/supabase/client";
+import { addSession, getSessions, type WorkoutSessionRecord } from "@/lib/workout-history";
+import { uploadWorkoutSession } from "@/lib/workout-cloud";
+import { useWorkoutCloudSync } from "@/hooks/use-workout-cloud-sync";
 import { useEnhancedAuth } from "@/hooks/use-enhanced-auth";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,6 +21,7 @@ export default function WorkoutSession() {
   const [summary, setSummary] = useState<PlayerResult | null>(null);
   const [saveStatus, setSaveStatus] = useState<"saving" | "device" | "synced" | "failed">("saving");
   const { user } = useEnhancedAuth();
+  useWorkoutCloudSync(user?.id ?? null);
 
   const workout = getAllWorkouts().find((w) => w.id === id);
 
@@ -37,7 +39,7 @@ export default function WorkoutSession() {
   const handleComplete = async (r: PlayerResult) => {
     const userId = user?.id ?? null;
     const completedAt = new Date().toISOString();
-    const ok = addSession({
+    const record: WorkoutSessionRecord = {
       id: r.sessionId,
       workoutId: workout.id,
       workoutTitle: workout.title,
@@ -49,7 +51,9 @@ export default function WorkoutSession() {
       totalExercises: workout.exercises.length,
       estimatedCalories: r.estimatedCalories || undefined,
       status: "completed",
-    });
+      syncState: userId ? "pending" : undefined,
+    };
+    const ok = addSession(record) || getSessions().some(session => session.id === record.id);
     setSummary(r);
     setSaveStatus(ok ? "device" : "failed");
     if (!ok) {
@@ -57,14 +61,8 @@ export default function WorkoutSession() {
       return;
     }
     if (userId) {
-      const { error } = await supabase.from("workout_sessions").insert({
-        user_id: userId,
-        completed_at: completedAt,
-        duration_minutes: Math.round(r.durationSec / 60),
-        calories_burned: r.estimatedCalories || null,
-        notes: workout.title,
-      });
-      if (error) toast({ title: "Saved on this device", description: "Couldn't sync to your account yet. It's safe here." });
+      const synced = await uploadWorkoutSession(record);
+      if (!synced) toast({ title: "Saved on this device", description: "Account sync is pending. We'll retry when you reconnect." });
       else setSaveStatus("synced");
     }
   };
