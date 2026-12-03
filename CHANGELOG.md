@@ -1,5 +1,17 @@
 # FitFusion Changelog
 
+## 8.8.0 — 2026-12-02
+- Account-saved meal logs, recorded optional macros, CSV export and explicit device-log import.
+- Shared Nutrition/Profile totals with recipe estimates clearly marked.
+- Offline workout upload retries, stable completion IDs, cloud merge and preserved older history.
+- Full recorded Home lifetime history and local-calendar streaks.
+- Distinct billing failure/trial states, legacy event deduplication and server-only membership changes.
+- Centralized unchanged INR prices, Premium feature comparison and billing questions.
+- Live-driver watch connection state, truthful SOS dialer action and Daily check-in naming.
+- Admin minimum-version limits, bounded CI tests and project-reference typechecking.
+- Indian UPI checkout remains blocked until a payment service is connected; hardware and deployed updates remain unverified.
+
+
 ## Version 6.2.5 (2026-05-16) - Critical Security & Performance Release
 
 ### 🎉 New Features

@@ -1,6 +1,6 @@
 // Single source of truth for app version + changelog
-export const APP_VERSION = "8.7.0";
-export const APP_RELEASE_DATE = "2026-11-03";
+export const APP_VERSION = "8.8.0";
+export const APP_RELEASE_DATE = "2026-12-02";
 
 
 
@@ -25,6 +25,16 @@ export interface ReleaseNote {
 }
 
 export const RELEASE_NOTES: ReleaseNote[] = [
+  {
+    version: "8.8.0", date: "2026-12-02", type: "Minor Update",
+    highlight: "Account-saved nutrition, offline workout recovery and stronger membership verification.",
+    sections: [
+      { title: "Nutrition", icon: "sparkles", items: ["Meals save to your account with recorded calories and optional macros", "Daily totals, CSV export and explicit legacy device-meal import", "Profile reads the same meal log; recipe values are labelled estimates"] },
+      { title: "Workout reliability", icon: "bug", items: ["Offline completions retry on reconnect without duplicate account records", "History merges by session ID and preserves older completions", "Home lifetime totals include older recorded workouts and use local-calendar streaks"] },
+      { title: "Membership", icon: "shield", items: ["Failed renewals no longer become active Premium memberships", "Legacy billing events reconcile once with server-only writes and ordered processing", "Shared existing INR prices, member-tool comparison and billing questions", "Indian UPI checkout remains unavailable until a payment provider is connected"] },
+      { title: "Other fixes", icon: "zap", items: ["Watch state follows the live Bluetooth connection rather than a saved connection flag", "Daily check-in no longer claims canned tips are AI-generated", "Admin minimum-version rollout limits and CI regression tests"] },
+    ],
+  },
   {
     version: "8.7.0",
     date: "2026-11-03",

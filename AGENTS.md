@@ -27,3 +27,5 @@
 - Derive member-tool visibility from the identity- and environment-scoped membership query plus the centralized tier catalog; never authorize paid services from browser storage.
 - Keep member analytics on account-owned recorded workout history and shared query/realtime membership state, preserving existing free tools and avoiding duplicate listeners or fabricated benefits.
 - Seed member personal-best timelines from earlier completed history before applying the selected range, so shorter sessions are never labeled new records.
+- Evaluate admin minimum-version switches with semver against bundled APP_VERSION, because string comparison misorders releases and saved rollout controls must affect consumers.
+- Keep legacy device workout rows intact but do not assign them to a newly signed-in account automatically, because device records alone cannot prove account ownership.

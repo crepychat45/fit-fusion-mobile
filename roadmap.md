@@ -1,3 +1,25 @@
+# FitXFusion ecosystem upgrade — verified milestone 8.8.0
+
+## Audit and repairs
+- [x] Inventory existing source, functions, migrations and CI; trace priority subsystem defects (not a full production certification)
+- [x] Centralize existing tier prices without changing amounts; add member comparison and billing FAQ
+- [x] Separate past-due/trial states; service-only subscription writes; atomic legacy event deduplication/order; remove invented expiry
+- [x] Save Nutrition meals to account; actual optional macros, local-date totals, CSV, explicit legacy import and shared Profile summary
+- [x] Retry account-owned offline workout completions with stable IDs and merge cloud history; preserve older sessions
+- [x] Fix Home 60-day lifetime truncation and local-calendar streaks
+- [x] Preserve live watch connection state; remove default fabricated personal numbers and simulated SOS data sharing
+- [x] Rename canned AI briefing to Daily check-in and connect its workout action
+- [x] Enforce admin minimum-version switches; add CI tests and project-reference typechecking
+- [x] Signed-in Nutrition save → second-browser update → reload → CSV → delete verified
+- [x] Signed-in workout finish offline → reconnect → exactly one cloud row → Progress → reload verified
+- [x] Signed-in Pro order review at ₹299, unavailable checkout and mobile/desktop overflow checks verified
+- [ ] Connect Indian UPI recurring payment service (blocked: Razorpay setup declined); purchases, invoices, refunds and billing changes cannot be tested
+- [ ] Verify hardware BLE, phone calls, native push, Health Connect/HealthKit and signed Android release (requires supported physical devices and release credentials)
+- [ ] Verify deployed update installation (requires publishing and a waiting deployed worker)
+
+## Remaining master scope — not completed in this milestone
+AI personalized reports/quotas; set/weight logging and advanced training structures; sourced Indian food search and meal planning; recovery/body records; real community challenge membership, moderation and followers; remaining Settings consumers; full admin billing tools; build-specific worker generation; native channel billing compliance. These need additional implementation and testing, not external-service success claims.
+
 # FitxFusion 8.1 roadmap
 ## Premium checkout and studio follow-up (2026-11-17)
 - [x] Rechecked connections; removed misleading locked payment tiles and added payment help

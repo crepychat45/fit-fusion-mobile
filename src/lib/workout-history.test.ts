@@ -27,6 +27,14 @@ describe("workout history", () => {
     expect(mergeSessionRecords([local], [local])).toHaveLength(1);
   });
 
+  it("preserves older user data when a 501st session is recorded", () => {
+    const saved = Array.from({ length: 500 }, (_, index) => rec(`old-${index}`, "2026-12-01T12:00:00Z"));
+    localStorage.setItem("fitfusion-workout-history-v1", JSON.stringify(saved));
+    expect(addSession(rec("new", "2026-12-02T12:00:00Z"))).toBe(true);
+    expect(getSessions()).toHaveLength(501);
+    expect(getSessions().some(session => session.id === "old-499")).toBe(true);
+  });
+
   it("does not show another account's workouts", () => {
     const a = { ...rec("a", "2026-12-01T12:00:00Z"), userId: "a" };
     const b = { ...rec("b", "2026-12-01T12:00:00Z"), userId: "b" };

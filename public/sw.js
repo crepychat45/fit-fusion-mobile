@@ -1,18 +1,18 @@
-// FitxFusion Service Worker v16 (v8.7.0)
+// FitxFusion Service Worker v18 (v8.8.0)
 // Strategies:
 //  - Navigations & HTML: network-first with 3s timeout, cache fallback
 //  - Hashed JS/CSS (Vite /assets/): stale-while-revalidate + cache
 //  - Images: cache-first with expiration
 //  - API/Supabase: network-first (no offline replay for auth/mutations)
 // Messages: SKIP_WAITING, CLEAR_CACHES, GET_CACHE_INFO
-const VERSION = "v17-8.7.0";
+const VERSION = "v18-8.8.0";
 const STATIC_CACHE = `fitfusion-static-${VERSION}`;
 const ASSET_CACHE = `fitfusion-assets-${VERSION}`;
 const IMAGE_CACHE = `fitfusion-images-${VERSION}`;
 const RUNTIME_CACHE = `fitfusion-runtime-${VERSION}`;
 const IMAGE_MAX_ENTRIES = 80;
 
-const PRECACHE = ["/", "/favicon.ico", "/placeholder.svg", "/manifest.json"];
+const PRECACHE = ["/", "/favicon.png", "/placeholder.svg", "/manifest.json"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

@@ -30,7 +30,6 @@ export interface WorkoutLibraryState {
 
 export const HISTORY_KEY = "fitfusion-workout-history-v1";
 export const LIBRARY_KEY = "fitfusion-workout-library-v1";
-const MAX_SESSIONS = 500;
 export const HISTORY_EVENT = "fitfusion:workout-history";
 
 const strArr = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
@@ -71,7 +70,7 @@ export function getSessions(): WorkoutSessionRecord[] {
 export function addSession(rec: WorkoutSessionRecord): boolean {
   const all = getSessions();
   if (all.some((s) => s.id === rec.id)) return false; // idempotent: never double count
-  const next = [rec, ...all].slice(0, MAX_SESSIONS);
+  const next = [rec, ...all]; // Never delete older or pending completions to enforce a display cap.
   const ok = writeJson(HISTORY_KEY, next);
   if (ok) {
     // keep legacy readers working
