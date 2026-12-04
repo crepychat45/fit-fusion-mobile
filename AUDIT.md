@@ -15,11 +15,12 @@ This is a partial source audit with tested repairs, not a completed all-module a
 - Worker precache referred to a nonexistent favicon.ico. It now references the existing favicon.png and has an 8.8.0 release marker.
 
 ## Verification completed
-- 76 tests passed before the last version/rollout/watch additions; final count recorded in the completion message/checklist.
+- Final regression suite: 82 tests passed across 16 files, including billing status, unchanged prices, nutrition validation, session preservation, account isolation, watch state and admin version limits.
 - Authenticated Nutrition: actual 250 kcal/12g protein/30g carbs/7g fat meal saved, second browser received it, reload persisted it, CSV contained it, deletion succeeded and second browser refreshed removal. Temporary test meal removed.
 - Authenticated workout player: manually completed exercises offline; reconnect produced exactly one account row, pending changed to synced, Progress displayed it after navigation/reload. Temporary account completion removed. No claim of physical exercise or measured calorie expenditure.
 - Authenticated Premium: Pro monthly review preserved ₹299; no money taken or membership activated; unavailable status shown; mobile/desktop no horizontal overflow and no page errors.
 - Automatic preview checks were clean after repairs. Native CI itself was not executed here.
+- Final signed-in mobile verification passed for the member comparison, billing FAQ and About 8.8.0; comparison overflow was corrected and no page errors were observed.
 
 ## Outstanding confirmed source findings
 1. Units screen uses orphan preference storage while profile uses shared unitSystem; consolidate consumers.

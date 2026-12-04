@@ -13,6 +13,7 @@
 - [x] Signed-in Nutrition save → second-browser update → reload → CSV → delete verified
 - [x] Signed-in workout finish offline → reconnect → exactly one cloud row → Progress → reload verified
 - [x] Signed-in Pro order review at ₹299, unavailable checkout and mobile/desktop overflow checks verified
+- [x] Final 82 regression tests passed; signed-in mobile comparison/FAQ and About 8.8.0 verified; automatic preview build OK
 - [ ] Connect Indian UPI recurring payment service (blocked: Razorpay setup declined); purchases, invoices, refunds and billing changes cannot be tested
 - [ ] Verify hardware BLE, phone calls, native push, Health Connect/HealthKit and signed Android release (requires supported physical devices and release credentials)
 - [ ] Verify deployed update installation (requires publishing and a waiting deployed worker)
