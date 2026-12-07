@@ -34,7 +34,7 @@ export function AppWrapper({ children }: AppWrapperProps) {
               <TooltipProvider>
                 <Toaster />
                 <Sonner />
-                <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+                <BrowserRouter>
                   {children}
                 </BrowserRouter>
               </TooltipProvider>

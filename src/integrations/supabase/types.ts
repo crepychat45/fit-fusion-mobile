@@ -196,6 +196,46 @@ export type Database = {
         }
         Relationships: []
       }
+      body_records: {
+        Row: {
+          arms_cm: number | null
+          chest_cm: number | null
+          created_at: string
+          id: string
+          legacy_key: string | null
+          recorded_on: string
+          thighs_cm: number | null
+          user_id: string
+          waist_cm: number | null
+          weight_kg: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          arms_cm?: number | null
+          chest_cm?: number | null
+          created_at?: string
+          id?: string
+          legacy_key?: string | null
+          recorded_on: string
+          thighs_cm?: number | null
+          user_id: string
+          waist_cm?: number | null
+          weight_kg?: number | null
+        }
+        Update: {
+          arms_cm?: number | null
+          chest_cm?: number | null
+          created_at?: string
+          id?: string
+          legacy_key?: string | null
+          recorded_on?: string
+          thighs_cm?: number | null
+          user_id?: string
+          waist_cm?: number | null
+          weight_kg?: number | null
+        }
+        Relationships: []
+      }
       chat_messages: {
         Row: {
           attachments: NonNullable<Json>
@@ -794,6 +834,31 @@ export type Database = {
         }
         Relationships: []
       }
+      security_events: {
+        Row: {
+          created_at: string
+          device: string
+          id: string
+          kind: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          device?: string
+          id?: string
+          kind: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          device?: string
+          id?: string
+          kind?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       site_content: {
         Row: {
           content: NonNullable<Json>
@@ -819,6 +884,37 @@ export type Database = {
           last_updated_by?: string | null
           section?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      strength_logs: {
+        Row: {
+          created_at: string
+          exercise: string
+          id: string
+          performed_on: string
+          reps: number
+          user_id: string
+          weight_kg: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          exercise: string
+          id?: string
+          performed_on: string
+          reps: number
+          user_id: string
+          weight_kg: number
+        }
+        Update: {
+          created_at?: string
+          exercise?: string
+          id?: string
+          performed_on?: string
+          reps?: number
+          user_id?: string
+          weight_kg?: number
         }
         Relationships: []
       }

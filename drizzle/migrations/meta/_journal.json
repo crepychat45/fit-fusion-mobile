@@ -36,6 +36,13 @@
       "when": 1796211390899,
       "tag": "0004_nutrition_and_workout_recovery",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796659966901,
+      "tag": "0005_body_strength_security_records",
+      "breakpoints": true
     }
   ]
 }
