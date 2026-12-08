@@ -3,6 +3,13 @@ import { activePlan, hasMemberTool } from "./premium-access";
 const now = Date.parse("2026-11-10T12:00:00Z");
 const paid = { user_id: "member", plan_id: "pro", status: "active", environment: "live", expires_at: "2026-12-10T12:00:00Z" };
 describe("verified member access", () => {
+  it("keeps strength trends Pro+ and exports Elite+", () => {
+    expect(hasMemberTool(null, "strengthTrend")).toBe(false);
+    expect(hasMemberTool("starter", "strengthTrend")).toBe(false);
+    expect(hasMemberTool("pro", "strengthTrend")).toBe(true);
+    expect(hasMemberTool("pro", "strengthReport")).toBe(false);
+    expect(hasMemberTool("elite", "strengthReport")).toBe(true);
+  });
   it("never grants another account's membership", () => expect(activePlan(paid, "other", "live", now)).toBeNull());
   it("never grants test membership in live", () => expect(activePlan({ ...paid, environment: "sandbox" }, "member", "live", now)).toBeNull());
   it("does not grant access from a missing environment or unknown plan", () => {

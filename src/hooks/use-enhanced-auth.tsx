@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { recordSignInOnce } from "@/lib/security-events";
 import { listPasskeys, attachSessionToPasskey } from "@/lib/passkey-manager";
 
 // Keep the encrypted passkey vault's session tokens in sync with Supabase's
@@ -95,6 +96,11 @@ const ensureAuthInitialized = () => {
   const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
     window.clearTimeout(authTimeout);
     emitAuthState({ session, user: session?.user ?? null, loading: false, error: null });
+
+    if (event === "SIGNED_IN" && session?.user) {
+      const { id, last_sign_in_at } = session.user;
+      window.setTimeout(() => recordSignInOnce(id, last_sign_in_at), 0);
+    }
 
     // Keep the passkey vault's tokens fresh on sign-in / token refresh so
     // passkey-based sign-in continues to work across sessions.

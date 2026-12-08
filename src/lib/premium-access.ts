@@ -2,6 +2,8 @@ import { PLAN_IDS, type PlanId } from "../../supabase/functions/_shared/plan-cat
 export { PLAN_IDS } from "../../supabase/functions/_shared/plan-catalog";
 export type { PlanId, BillingCycle } from "../../supabase/functions/_shared/plan-catalog";
 export const MEMBER_TOOLS = {
+  strengthTrend: { label: "Estimated strength progression", tier: "pro" },
+  strengthReport: { label: "Strength training export", tier: "elite" },
   activitySummary: { label: "Member activity summary", tier: "starter" },
   workoutMix: { label: "Workout variety breakdown", tier: "starter" },
   historySearch: { label: "Searchable member history", tier: "starter" },
