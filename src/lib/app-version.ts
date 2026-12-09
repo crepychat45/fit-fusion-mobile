@@ -1,6 +1,6 @@
 // Single source of truth for app version + changelog
-export const APP_VERSION = "8.8.0";
-export const APP_RELEASE_DATE = "2026-12-02";
+export const APP_VERSION = "8.9.0";
+export const APP_RELEASE_DATE = "2026-12-09";
 
 
 
@@ -25,6 +25,16 @@ export interface ReleaseNote {
 }
 
 export const RELEASE_NOTES: ReleaseNote[] = [
+  {
+    version: "8.9.0", date: "2026-12-09", type: "Major Release",
+    highlight: "Private body and strength journals, truthful account security and safer offline updates.",
+    sections: [
+      { title: "Training journal", icon: "sparkles", items: ["Account-owned body measurements with live refresh, charts and JSON export", "Strength set logging, real heaviest-set records and journal shortcuts", "Explicit import of old device body records without assigning them automatically"] },
+      { title: "Member tools", icon: "sparkles", items: ["Pro+ estimated strength trends using recorded loaded sets", "Elite+ structured strength reports; existing plan prices are unchanged"] },
+      { title: "Security & privacy", icon: "shield", items: ["Removed simulated security scores, encryption and VPN switches", "App-reported security activity and real other-device session revocation", "Updated vulnerable routing, spreadsheet and integration dependencies"] },
+      { title: "Performance & offline", icon: "zap", items: ["Lightweight card lift and reveal effects with reduced-motion support", "Generated build-specific offline worker, one guarded registrar, no API caching", "Offline installation and phone hardware still need published-app and device verification"] },
+    ],
+  },
   {
     version: "8.8.0", date: "2026-12-02", type: "Minor Update",
     highlight: "Account-saved nutrition, offline workout recovery and stronger membership verification.",

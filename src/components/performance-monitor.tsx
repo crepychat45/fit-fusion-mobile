@@ -1,3 +1,4 @@
+import { registerAppWorker } from "@/lib/pwa";
 import React, { useEffect } from "react";
 import { PerformanceUtils } from "@/utils/performance-utils";
 
@@ -23,17 +24,14 @@ export const PerformanceMonitor: React.FC<PerformanceMonitorProps> = ({
 
     if (enableCaching) {
       // Preload critical resources
-      const criticalImages = ["/favicon.ico", "/placeholder.svg"];
+      const criticalImages = ["/favicon.png", "/placeholder.svg"];
 
       criticalImages.forEach((src) => {
         PerformanceUtils.preloadResource(src, "image");
       });
     }
 
-    // Register service worker for caching
-    if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
-      navigator.serviceWorker.register("/sw.js").catch(console.error);
-    }
+    void registerAppWorker();
 
     // Lazy load images
     PerformanceUtils.lazyLoadImages();

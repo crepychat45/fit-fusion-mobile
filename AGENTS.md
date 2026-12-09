@@ -29,3 +29,9 @@
 - Seed member personal-best timelines from earlier completed history before applying the selected range, so shorter sessions are never labeled new records.
 - Evaluate admin minimum-version switches with semver against bundled APP_VERSION, because string comparison misorders releases and saved rollout controls must affect consumers.
 - Keep legacy device workout rows intact but do not assign them to a newly signed-in account automatically, because device records alone cannot prove account ownership.
+
+- Keep body and strength records account-scoped through use-body-strength; never automatically claim legacy device measurements for an account.
+- Generate app-shell caching through VitePWA, register only through registerAppWorker, and keep API/auth traffic out of caches so preview and private account data stay safe.
+- Treat security_events as app-reported activity, not trusted authorization or a complete server audit, because authenticated clients can append their own entries.
+- Keep the offline plugin in prompt mode because its autoUpdate mode forces skipWaiting and bypasses the existing user-confirmed update flow.
+- Export account records from user-scoped paginated reads; escape HTML and CSV formulas, and never supply simulated exports or claim ID removal anonymizes free text.

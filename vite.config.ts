@@ -1,4 +1,5 @@
 import { defineConfig } from "vite";
+import { VitePWA } from "vite-plugin-pwa";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import fs from "fs";
@@ -24,7 +25,25 @@ export default defineConfig(({ mode }) => ({
       clientFiles: ["./src/main.tsx", "./src/App.tsx", "./src/pages/Index.tsx"],
     },
   },
-  plugins: [react(), versionJsonPlugin(), mode === "development" && componentTagger(), mcpPlugin()].filter(
+  plugins: [react(), VitePWA({
+    // Explicit activation must remain under App Updates; autoUpdate forces skipWaiting even when configured false.
+    strategies: "generateSW", filename: "sw.js", injectRegister: null,
+    registerType: "prompt", manifest: false, devOptions: { enabled: false },
+    workbox: {
+      cacheId: "fitxfusion-offline", skipWaiting: false, clientsClaim: true,
+      cleanupOutdatedCaches: true, navigateFallback: null,
+      globPatterns: ["**/*.{js,css,woff,woff2,png,svg,ico}"],
+      globIgnores: ["**/version.json", "app-sw-events.js", "**/mcp/**"],
+      maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+      importScripts: ["/app-sw-events.js"],
+      runtimeCaching: [{
+        urlPattern: ({ request, url, sameOrigin }) => request.mode === "navigate" && sameOrigin
+          && !/^\/(?:~oauth|auth|auth-callback|reset-password|api)(?:\/|$)/.test(url.pathname),
+        handler: "NetworkFirst", options: { cacheName: "fitxfusion-offline-pages", networkTimeoutSeconds: 4,
+          cacheableResponse: { statuses: [200] }, expiration: { maxEntries: 30, maxAgeSeconds: 7 * 86400 } },
+      }],
+    },
+  }), versionJsonPlugin(), mode === "development" && componentTagger(), mcpPlugin()].filter(
     Boolean,
   ),
   resolve: {

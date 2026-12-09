@@ -1,3 +1,4 @@
+import { registerAppWorker } from "@/lib/pwa";
 /**
  * Performance Enhancer v8.0.0
  * Comprehensive performance optimization utilities
@@ -198,14 +199,7 @@ class PerformanceEnhancer {
    * Enable service worker for offline support
    */
   async registerServiceWorker(): Promise<void> {
-    if ('serviceWorker' in navigator) {
-      try {
-        const registration = await navigator.serviceWorker.register('/sw.js');
-        console.log('✅ Service Worker registered:', registration);
-      } catch (error) {
-        console.log('⚠️ Service Worker registration failed:', error);
-      }
-    }
+    await registerAppWorker();
   }
 
   /**

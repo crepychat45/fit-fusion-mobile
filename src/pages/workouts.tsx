@@ -1,3 +1,4 @@
+import { TrainingRecordLinks } from "@/components/body/training-record-links";
 import { WorkoutsToolkit } from "@/components/extras/page-toolkits";
 import { BreathingCoach } from "@/components/extras/daily-toolkit";
 import React, { useState, useEffect } from "react";
@@ -153,6 +154,7 @@ const Workouts = () => {
         </div>
 
         <div className="px-4 py-5">
+          <div className="mb-5"><TrainingRecordLinks /></div>
           {/* Recovery & Focus */}
           <motion.div variants={fadeUp} initial="hidden" animate="visible" className="mb-5">
             <RecoveryFocusWidget onStart={() => navigate("/workouts?quick=true")} />

@@ -3,6 +3,7 @@
  * Initializes all enhancements on app startup
  */
 
+import { registerAppWorker } from "@/lib/pwa";
 import { APP_VERSION } from '@/lib/app-version';
 import { performanceEnhancer } from './performance-enhancer';
 import { mobileOptimizationEnhancer } from './mobile-optimization-enhancer';
@@ -151,26 +152,7 @@ export class AppInitializer {
    */
   private static async registerServiceWorker(): Promise<void> {
     try {
-      if (!('serviceWorker' in navigator)) return;
-
-      const host = window.location.hostname;
-      const isPreview =
-        host === 'lovableproject.com' ||
-        host.endsWith('.lovableproject.com') ||
-        host === 'lovableproject-dev.com' ||
-        host.endsWith('.lovableproject-dev.com') ||
-        host.startsWith('id-preview--') ||
-        window.self !== window.top ||
-        new URLSearchParams(window.location.search).get('sw') === 'off';
-
-      if (isPreview || import.meta.env.DEV) {
-        const registrations = await navigator.serviceWorker.getRegistrations();
-        await Promise.allSettled(registrations.map((registration) => registration.unregister()));
-        return;
-      }
-
-      // Run after startup only; no blocking HEAD request before registration.
-      await performanceEnhancer.registerServiceWorker();
+      await registerAppWorker();
     } catch (error) {
       console.log('ℹ️ Service Worker not available:', error);
     }

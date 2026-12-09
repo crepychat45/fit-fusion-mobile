@@ -1,5 +1,16 @@
 # FitFusion Changelog
 
+## 8.9.0 — 2026-12-09
+- Private, account-saved body measurements and strength sets, local-date trends and explicit legacy body import.
+- Pro+ estimated strength progression and Elite+ JSON strength reports; prices unchanged.
+- Removed simulated SecurityCenter scores, encryption/VPN/device-trust switches; retained real authentication controls.
+- App-reported security history and backend-confirmed revocation of other sessions.
+- Generated build-specific offline worker, one preview-safe registrar, preserved push handlers, no API caching.
+- Card lift/reveal effects with reduced-motion support and journal shortcuts on Home, Workouts, Progress and Profile.
+- Compatible dependency refresh including Capacitor 8.6.3, patched router/integration packages and SheetJS 0.20.3.
+- Live purchases still need a connected Indian UPI provider; paid report UI, installed offline updates and physical-device features remain unverified.
+
+
 ## 8.8.0 — 2026-12-02
 - Account-saved meal logs, recorded optional macros, CSV export and explicit device-log import.
 - Shared Nutrition/Profile totals with recipe estimates clearly marked.

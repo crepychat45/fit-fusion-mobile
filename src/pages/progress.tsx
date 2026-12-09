@@ -1,3 +1,4 @@
+import { TrainingRecordLinks } from "@/components/body/training-record-links";
 import { ProgressToolkit } from "@/components/extras/page-toolkits";
 import React, { useMemo, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -192,6 +193,7 @@ const ProgressPage = () => {
                   <ProgressChart title={`Last ${range} days · workouts`} data={analytics.buckets.map(b => ({ name: b.name, value: b.count }))} color="hsl(var(--accent-foreground))" />
                 </div>
                 <SessionHistory range={range} />
+                <TrainingRecordLinks />
 
                 <div className="grid grid-cols-2 gap-3">
                   <Card className="border-border/20 bg-card/60 backdrop-blur-sm">

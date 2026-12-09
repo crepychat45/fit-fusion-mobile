@@ -1,3 +1,4 @@
+import { TrainingRecordLinks } from "@/components/body/training-record-links";
 import { ProfileToolkit } from "@/components/extras/page-toolkits";
 import React, { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
@@ -482,6 +483,7 @@ const Profile = () => {
         </Tabs>
       </div>
 
+      <div className="px-4"><TrainingRecordLinks security /></div>
       <ProfileToolkit />
       <MobileNav />
     </div>

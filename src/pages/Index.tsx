@@ -1,3 +1,4 @@
+import { TrainingRecordLinks } from "@/components/body/training-record-links";
 import React, { lazy, Suspense, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { MainLayout } from "@/components/layout/main-layout";
@@ -100,6 +101,7 @@ const Index = () => {
         <div className="mt-4"><FitScoreCard /></div>
         <div className="mt-4 grid gap-4 md:grid-cols-2"><HabitTracker /><BreathingCoach /></div>
         <div className="mt-4"><TodayActivityStrip /></div>
+        <div className="px-4 mt-4"><TrainingRecordLinks security /></div>
 
         <motion.div variants={stagger} initial="hidden" animate="visible" className="space-y-5 relative z-10 mt-4">
           {/* Daily Motivation Quote */}

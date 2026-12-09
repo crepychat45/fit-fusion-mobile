@@ -1,3 +1,4 @@
+import { registerAppWorker } from "@/lib/pwa";
 // Performance optimization utilities
 
 export class PerformanceUtils {
@@ -169,20 +170,5 @@ export class PerformanceUtils {
 
 // Service Worker registration for PWA
 export function registerServiceWorker() {
-  if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
-  
-  try {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker
-        .register("/sw.js")
-        .then((registration) => {
-          console.log("SW registered: ", registration);
-        })
-        .catch((registrationError) => {
-          console.log("SW registration failed: ", registrationError);
-        });
-    });
-  } catch (error) {
-    console.warn("Failed to register service worker:", error);
-  }
+  void registerAppWorker();
 }

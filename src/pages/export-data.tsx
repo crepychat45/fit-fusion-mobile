@@ -50,7 +50,7 @@ const ExportData = () => {
     from: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000), // Last 30 days
     to: new Date(),
   });
-  const [includeMedia, setIncludeMedia] = useState(false);
+  const includeMedia = false;
   const [anonymized, setAnonymized] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
 
@@ -132,13 +132,10 @@ const ExportData = () => {
       {/* Header */}
       <div className="fitness-gradient pt-12 pb-6 px-4">
         <div className="flex items-center">
-          <button
-            onClick={() => navigate(-1)}
-            className="text-white p-2 rounded-full hover:bg-white/10"
-          >
+          <Button variant="ghost" size="icon" aria-label="Go back" onClick={() => navigate(-1)}>
             <ChevronLeft className="h-5 w-5" />
-          </button>
-          <h1 className="text-xl font-bold text-white ml-2">
+          </Button>
+          <h1 className="text-xl font-bold text-primary-foreground ml-2">
             Export Your Data
           </h1>
         </div>
@@ -196,11 +193,9 @@ const ExportData = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
                 {[
                   { id: "workouts", label: "Workouts" },
-                  { id: "progress", label: "Progress" },
+                  { id: "progress", label: "Body & Strength" },
                   { id: "nutrition", label: "Nutrition" },
-                  { id: "sleep", label: "Sleep" },
                   { id: "activity", label: "Activity" },
-                  { id: "heart-rate", label: "Heart Rate" },
                   { id: "all", label: "All Data" },
                 ].map((category) => (
                   <div
@@ -220,7 +215,7 @@ const ExportData = () => {
                 ))}
               </div>
               <p className="text-sm text-muted-foreground mt-2">
-                Estimated file size: {getEstimatedFileSize(selectedCategories)}
+                File size: {getEstimatedFileSize(selectedCategories)}
               </p>
             </div>
 
@@ -228,7 +223,11 @@ const ExportData = () => {
 
             <div>
               <Label className="text-base font-medium mb-3">Date Range</Label>
-              <Tabs defaultValue="30days">
+              <Tabs defaultValue="30days" onValueChange={value => {
+                if (value === "custom") return;
+                const end = new Date(), start = new Date(); start.setDate(start.getDate() - (value === "6months" ? 180 : 30));
+                setDateRange({ from: start, to: end });
+              }}>
                 <TabsList className="grid w-full grid-cols-3 mb-4">
                   <TabsTrigger value="30days">Last 30 Days</TabsTrigger>
                   <TabsTrigger value="6months">Last 6 Months</TabsTrigger>
@@ -274,27 +273,11 @@ const ExportData = () => {
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <Label htmlFor="include-media" className="font-medium">
-                    Include Media Files
-                  </Label>
-                  <p className="text-sm text-muted-foreground">
-                    Export photos and videos
-                  </p>
-                </div>
-                <Switch
-                  id="include-media"
-                  checked={includeMedia}
-                  onCheckedChange={setIncludeMedia}
-                />
-              </div>
-
-              <div className="flex items-center justify-between">
-                <div>
                   <Label htmlFor="anonymized" className="font-medium">
-                    Anonymize Personal Data
+                    Remove Account Identifiers
                   </Label>
                   <p className="text-sm text-muted-foreground">
-                    Remove identifying information
+                    Remove account and record IDs; free text may still identify you.
                   </p>
                 </div>
                 <Switch
@@ -325,9 +308,7 @@ const ExportData = () => {
             <CardContent>
               <p className="text-sm text-muted-foreground">
                 Your exported data is for your personal use. Be cautious about
-                sharing files that contain personal information. When
-                anonymization is enabled, personal identifiers will be removed
-                from the export.
+                sharing files that contain personal information. Account identifiers can be removed, but recorded text may still contain personal details.
               </p>
             </CardContent>
           </Card>

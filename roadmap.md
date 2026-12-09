@@ -1,3 +1,20 @@
+# December overall upgrade — 8.9.0
+- [x] Private body/strength journal, account-scoped policies and explicit legacy import
+- [x] Pro+ estimated strength trend and Elite+ strength report; unchanged prices
+- [x] Replace simulated SecurityCenter controls with real authentication and app-reported activity
+- [x] Compatible dependency security updates and lightweight reduced-motion-aware card effects
+- [x] Home/Workouts/Progress/Profile journal shortcuts and PWA journal shortcut
+- [x] Generated build-specific worker and single guarded registration, no API caches; push handlers preserved
+- [x] 100 unit tests; signed-in body/strength save, second-browser body update, reload, export, delete and free-account gating verified
+- [x] Replace dummy account exports with real paginated JSON/CSV/HTML/PDF and functioning date ranges
+- [ ] Final desktop/mobile and release checks (in progress)
+- [ ] Paid trend/report end-to-end check (blocked: no verified paid test account; never grant simulated entitlements)
+- [ ] Published worker/offline installation (blocked: requires publication and returning installed browsers)
+- [ ] Android/physical watch/native push verification (blocked: devices and native release tools/credentials)
+- [ ] Indian UPI purchase activation (blocked: payment provider connection declined)
+
+The requested all-page ecosystem is not complete; remaining AI/community/health/admin enhancements are listed below and have not been claimed as shipped.
+
 # FitXFusion ecosystem upgrade — verified milestone 8.8.0
 
 ## Audit and repairs
