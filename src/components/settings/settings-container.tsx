@@ -423,15 +423,8 @@ export function SettingsContainer() {
               <div className="space-y-6">
                 <L><SecurityLiveCenter /></L>
                 <L><SecurityCenter /></L>
-                <L><SecurityExtras /></L>
                 <L><SecurityProExtras /></L>
-                <L><SecurityNextExtras /></L>
-                <L><SecurityUltraExtras /></L>
                 <L><SecurityMaxExtras /></L>
-                <L><SecurityHyperExtras /></L>
-                <L><SecurityQuantumExtras /></L>
-                <L><SecurityFusionExtras /></L>
-                <L><SecurityNovaExtras /></L>
               </div>
             </TabsContent>
 

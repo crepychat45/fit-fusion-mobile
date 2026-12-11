@@ -3,7 +3,8 @@
 ## 8.9.0 — 2026-12-09
 - Private, account-saved body measurements and strength sets, local-date trends and explicit legacy body import.
 - Pro+ estimated strength progression and Elite+ JSON strength reports; prices unchanged.
-- Removed simulated SecurityCenter scores, encryption/VPN/device-trust switches; retained real authentication controls.
+- Removed simulated SecurityCenter scores, encryption/VPN/device-trust switches and inert hardening panels; retained real authentication/password/session controls.
+- Real private account exports in JSON/CSV/HTML/PDF, functional date filters and safe CSV/HTML output.
 - App-reported security history and backend-confirmed revocation of other sessions.
 - Generated build-specific offline worker, one preview-safe registrar, preserved push handlers, no API caching.
 - Card lift/reveal effects with reduced-motion support and journal shortcuts on Home, Workouts, Progress and Profile.

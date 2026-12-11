@@ -1,3 +1,4 @@
+import { recordSecurityEvent } from "@/lib/security-events";
 // Pro extras: an additional working feature card for every Settings tab.
 // Every control here does something real (applies a DOM effect, calls a browser
 // API, or writes a `fitfusion-*` key that is mirrored to the cloud automatically).
@@ -277,6 +278,7 @@ export function SecurityProExtras() {
       toast({ title: "Update failed", description: error.message, variant: "destructive" });
       return;
     }
+    void recordSecurityEvent("password_changed");
     setPw("");
     setConfirm("");
     toast({ title: "Password updated", description: "Use your new password next sign-in." });

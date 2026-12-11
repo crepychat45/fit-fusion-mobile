@@ -1,3 +1,4 @@
+import { recordSecurityEvent } from "@/lib/security-events";
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -94,6 +95,7 @@ export default function ResetPassword() {
       });
 
       if (error) throw error;
+      void recordSecurityEvent("password_changed");
 
       toast({
         title: "Password Updated",

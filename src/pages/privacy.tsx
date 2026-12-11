@@ -195,44 +195,12 @@ const Privacy = () => {
         anonymized: false,
       };
 
-      // Simulate export process with delay
-      setTimeout(async () => {
-        try {
-          const url = await exportUserData(config);
-          setDownloadUrl(url);
-          setIsExporting(false);
-
-          toast({
-            title: "Data Export Ready",
-            description:
-              "Your data has been exported successfully. Click to download.",
-            action: (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  if (downloadUrl) {
-                    const fileName = `fitfusion-export-${new Date().toISOString().slice(0, 10)}.${exportFormat}`;
-                    downloadFile(downloadUrl, fileName);
-                  }
-                }}
-              >
-                Download
-              </Button>
-            ),
-          });
-        } catch (error) {
-          console.error("Export error:", error);
-          setIsExporting(false);
-
-          toast({
-            title: "Export Failed",
-            description:
-              "There was an error exporting your data. Please try again.",
-            variant: "destructive",
-          });
-        }
-      }, 2000);
+      const url = await exportUserData(config);
+      setDownloadUrl(url);
+      setIsExporting(false);
+      toast({ title: "Data Export Ready", description: "Your recorded data is ready to download.", action: (
+        <Button size="sm" variant="outline" onClick={() => downloadFile(url, `fitfusion-export-${new Date().toISOString().slice(0, 10)}.${exportFormat}`)}>Download</Button>
+      ) });
     } catch (error) {
       console.error("Export setup error:", error);
       setIsExporting(false);

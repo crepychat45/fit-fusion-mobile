@@ -7,7 +7,9 @@
 - [x] Generated build-specific worker and single guarded registration, no API caches; push handlers preserved
 - [x] 100 unit tests; signed-in body/strength save, second-browser body update, reload, export, delete and free-account gating verified
 - [x] Replace dummy account exports with real paginated JSON/CSV/HTML/PDF and functioning date ranges
-- [ ] Final desktop/mobile and release checks (in progress)
+- [x] Desktop/mobile journal, six main page links, About 8.9.0 and JSON/CSV/HTML/PDF exports verified without page errors
+- [x] Remove mounted inert security hardening panels; retain actual authentication/password/session tools
+- [x] 103 tests passed; basic backend checks clear, no known issues in 85 registry production packages (external SheetJS tarball not scanned)
 - [ ] Paid trend/report end-to-end check (blocked: no verified paid test account; never grant simulated entitlements)
 - [ ] Published worker/offline installation (blocked: requires publication and returning installed browsers)
 - [ ] Android/physical watch/native push verification (blocked: devices and native release tools/credentials)
