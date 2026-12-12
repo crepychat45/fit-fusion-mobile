@@ -212,28 +212,10 @@ export function PrivacySecurityExtras({ userEmail }: { userEmail?: string }) {
     });
   }, []);
 
-  // Privacy screen: conceal the app when it loses focus or enters the switcher.
-  useEffect(() => {
-    if (!prefs.privacyScreen && !prefs.hideContentInSwitcher) return;
-    const root = document.documentElement;
-    const blur = () => root.classList.add("ff-privacy-blur");
-    const clear = () => root.classList.remove("ff-privacy-blur");
-    window.addEventListener("blur", blur);
-    window.addEventListener("focus", clear);
-    const onVisibility = () => (document.hidden ? blur() : clear());
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => {
-      clear();
-      window.removeEventListener("blur", blur);
-      window.removeEventListener("focus", clear);
-      document.removeEventListener("visibilitychange", onVisibility);
-    };
-  }, [prefs.privacyScreen, prefs.hideContentInSwitcher]);
+  // The app-wide PrivacyShield applies the privacy screen and stat masking on every page.
   // Reflect privacy prefs on the document so the rest of the app can react.
   useEffect(() => {
     const root = document.documentElement;
-    root.classList.toggle("ff-mask-stats", prefs.maskSensitiveStats);
-    root.classList.toggle("ff-hide-switcher-preview", prefs.hideContentInSwitcher);
     root.dataset.profileVisibility = prefs.profileVisibility;
     root.dataset.hideNotificationContent = String(prefs.hideNotificationContent);
     root.dataset.incognitoWorkouts = String(prefs.incognitoWorkouts);

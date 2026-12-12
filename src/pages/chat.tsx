@@ -377,7 +377,7 @@ const ChatPage = () => {
         animate={{ opacity: 1, y: 0 }}
         className="relative pt-8 pb-4 px-4 shrink-0 shadow-xl overflow-hidden"
       >
-        <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary/80 to-accent-foreground" />
+        <div className="absolute inset-0 premium-hero-bg" />
         <div className="absolute inset-0 bg-gradient-to-t from-background/20 to-transparent" />
 
         <div className="relative z-10">

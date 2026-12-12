@@ -122,7 +122,7 @@ export default function CreateWorkout() {
   return (
     <div className="min-h-screen bg-background pb-24">
       <div className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary/80 to-accent-foreground" />
+        <div className="absolute inset-0 premium-hero-bg" />
         <div className="relative pt-12 pb-6 px-4 text-primary-foreground">
           <div className="flex items-center gap-2">
             <button onClick={() => navigate(-1)} aria-label="Go back" className="p-2 rounded-full hover:bg-primary-foreground/10 transition-colors">

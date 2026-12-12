@@ -173,15 +173,8 @@ export function DisplayMaxExtras() {
 export function PrivacyMaxExtras() {
   const { toast } = useToast();
   const [s, set] = usePersisted("fitfusion-max-privacy", { blurOnLeave: false });
-  useEffect(() => {
-    if (!s.blurOnLeave) return;
-    const onVis = () => document.documentElement.classList.toggle("ff-privacy-blur", document.hidden);
-    document.addEventListener("visibilitychange", onVis);
-    window.addEventListener("blur", () => document.documentElement.classList.add("ff-privacy-blur"));
-    const unblur = () => document.documentElement.classList.remove("ff-privacy-blur");
-    window.addEventListener("focus", unblur);
-    return () => { document.removeEventListener("visibilitychange", onVis); window.removeEventListener("focus", unblur); unblur(); };
-  }, [s.blurOnLeave]);
+  // The app-wide PrivacyShield reads this switch, so it keeps working after leaving Settings.
+  useEffect(() => { window.dispatchEvent(new Event("fitfusion-privacy-shield")); }, [s.blurOnLeave]);
   return (
     <Section icon={EyeOff} title="Hide screen when away" desc="Blurs the app when you switch to another app or tab.">
       <div className="flex items-center justify-between">

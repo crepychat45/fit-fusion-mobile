@@ -1304,3 +1304,109 @@ body {
     .card-lift:hover, .card-lift:active { transform: none; }
   }
 }
+
+/* 8.10 premium design layer: aurora page headers, spotlight tilt cards and staggered card entrances.
+   Only transform/opacity animate, so scrolling stays smooth; every effect switches off for reduced motion. */
+:root {
+  --shadow-card: 0 1px 2px hsl(240 10% 10% / 0.04), 0 12px 32px -18px hsl(240 30% 20% / 0.22);
+  --card-edge: inset 0 1px 0 hsl(0 0% 100% / 0.7);
+  --hero-orb-a: hsl(var(--primary-glow) / 0.55);
+  --hero-orb-b: hsl(0 0% 100% / 0.22);
+}
+.dark {
+  --shadow-card: 0 1px 2px hsl(0 0% 0% / 0.3), 0 16px 40px -20px hsl(0 0% 0% / 0.75);
+  --card-edge: inset 0 1px 0 hsl(0 0% 100% / 0.07);
+  --hero-orb-a: hsl(var(--primary-dark) / 0.45);
+  --hero-orb-b: hsl(0 0% 100% / 0.28);
+}
+
+@layer components {
+  .card-premium { box-shadow: var(--shadow-card), var(--card-edge); }
+
+  .premium-hero-bg {
+    overflow: hidden;
+    background:
+      linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--primary) / 0.86) 45%, hsl(var(--accent-foreground)) 100%);
+  }
+  .premium-hero-bg::before,
+  .premium-hero-bg::after {
+    content: "";
+    position: absolute;
+    border-radius: 9999px;
+    pointer-events: none;
+    filter: blur(48px);
+    will-change: transform;
+  }
+  .premium-hero-bg::before {
+    width: 22rem; height: 22rem; top: -9rem; right: -6rem;
+    background: var(--hero-orb-a);
+    animation: hero-drift-a 16s ease-in-out infinite alternate;
+  }
+  .premium-hero-bg::after {
+    width: 16rem; height: 16rem; bottom: -8rem; left: -4rem;
+    background: var(--hero-orb-b);
+    animation: hero-drift-b 20s ease-in-out infinite alternate;
+  }
+
+  .tilt-card {
+    --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 50%;
+    position: relative;
+    transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    transform-style: preserve-3d;
+  }
+  .tilt-card.is-tilting { transition: transform 0.08s linear; }
+  .tilt-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(240px circle at var(--mx) var(--my), hsl(var(--primary) / 0.16), transparent 65%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .tilt-card.is-tilting::before,
+  .tilt-card:active::before { opacity: 1; }
+  .tilt-card:active { transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) scale(0.985); }
+
+  .card-rise {
+    animation: card-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(min(var(--i, 0), 12) * 45ms);
+  }
+
+  .accent-rail { position: relative; }
+  .accent-rail::after {
+    content: "";
+    position: absolute;
+    left: 0; top: 14%; bottom: 14%;
+    width: 3px;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, hsl(var(--primary)), hsl(var(--accent-foreground)));
+    opacity: 0.85;
+  }
+
+  .progress-shine { position: relative; overflow: hidden; }
+  .progress-shine::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(100deg, transparent 30%, hsl(0 0% 100% / 0.45) 50%, transparent 70%);
+    transform: translateX(-100%);
+    animation: progress-shine 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes hero-drift-a { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(-3rem, 2.5rem, 0) scale(1.15); } }
+@keyframes hero-drift-b { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(3.5rem, -2rem, 0) scale(1.2); } }
+@keyframes card-rise { from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes progress-shine { 0% { transform: translateX(-100%); } 60%, 100% { transform: translateX(100%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .premium-hero-bg::before, .premium-hero-bg::after, .card-rise, .progress-shine::after { animation: none; }
+  .tilt-card, .tilt-card:active { transform: none; transition: none; }
+}
+html.ff-reduce-motion .premium-hero-bg::before,
+html.ff-reduce-motion .premium-hero-bg::after,
+html.ff-reduce-motion .progress-shine::after { animation: none; }
+html.ff-reduce-motion .tilt-card, html.ff-reduce-motion .tilt-card:active { transform: none; }

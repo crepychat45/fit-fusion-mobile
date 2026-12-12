@@ -9,6 +9,7 @@ import { BootLoader } from "@/components/common/boot-loader";
 import { prefetchAllRoutes } from "@/utils/route-prefetch";
 import { SEOManager } from "@/components/seo-manager";
 import { AppLockGate } from "@/components/security/app-lock-gate";
+import { PrivacyShield } from "@/components/security/privacy-shield";
 import { NativeShell } from "@/components/native/native-shell";
 import { SuperAdminGuard } from "@/components/admin/super-admin-guard";
 import { AdminPasswordGate } from "@/components/admin/admin-password-gate";
@@ -232,6 +233,7 @@ const App: React.FC = () => (
   <ErrorBoundary>
     <AppWrapper>
       <RemoteConfigProvider>
+        <PrivacyShield />
         <AppLockGate>
           <MaintenanceGate>
             <AppContent />

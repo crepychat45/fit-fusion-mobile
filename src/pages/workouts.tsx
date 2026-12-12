@@ -1,7 +1,7 @@
 import { TrainingRecordLinks } from "@/components/body/training-record-links";
 import { WorkoutsToolkit } from "@/components/extras/page-toolkits";
 import { BreathingCoach } from "@/components/extras/daily-toolkit";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useWorkoutHistory } from "@/hooks/use-workout-history";
 import { MainLayout } from "@/components/layout/main-layout";
@@ -26,6 +26,7 @@ import { WorkoutCategories } from "@/components/workout/workout-categories";
 import { WorkoutVideoLab } from "@/components/workout/workout-video-lab";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { Workout } from "@/data/workouts";
+import { WorkoutCard } from "@/components/workout/workout-card";
 
 const Workouts = () => {
   const { toast } = useToast();
@@ -43,6 +44,19 @@ const Workouts = () => {
   const [equipment, setEquipment] = useState("all");
   const [searchParams] = useSearchParams();
   const [maxDuration, setMaxDuration] = useState<number | null>(null);
+  const [onlyNew, setOnlyNew] = useState(false);
+
+  // Completed-session count and latest finish time per workout, from recorded history.
+  const doneByWorkout = useMemo(() => {
+    const map = new Map<string, { count: number; last: string }>();
+    for (const session of history.sessions) {
+      if (session.status !== "completed") continue;
+      const entry = map.get(session.workoutId);
+      if (!entry) map.set(session.workoutId, { count: 1, last: session.completedAt });
+      else { entry.count += 1; if (session.completedAt > entry.last) entry.last = session.completedAt; }
+    }
+    return map;
+  }, [history.sessions]);
 
   // ?quick=true (or mode=quick) shows short workouts ≤ 20 min.
   useEffect(() => {
@@ -66,7 +80,8 @@ const Workouts = () => {
       const matchesDifficulty = filterDifficulty === "all" || w.level === filterDifficulty;
       const matchesEquipment = equipment === "all" || (equipment === "none" ? !(w.equipment || []).length : (w.equipment || []).some((item) => item.toLowerCase().includes(equipment)));
       const matchesDuration = maxDuration == null || w.duration <= maxDuration;
-      return matchesSearch && matchesType && matchesDifficulty && matchesEquipment && matchesDuration;
+      const matchesNew = !onlyNew || !doneByWorkout.has(w.id);
+      return matchesSearch && matchesType && matchesDifficulty && matchesEquipment && matchesDuration && matchesNew;
     })
     .sort((a, b) => {
       switch (sortBy) {
@@ -92,6 +107,15 @@ const Workouts = () => {
   };
 
   const updateQueue = (next: string[]) => history.setQueue(next);
+  const addToQueue = (id: string) => updateQueue([...queue, id]);
+  const startWorkout = useCallback((id: string) => navigate(`/workout-detail/${id}`), [navigate]);
+  const filtersActive = !!searchQuery || filterType !== "all" || filterDifficulty !== "all" || equipment !== "all" || maxDuration != null || onlyNew;
+  const clearFilters = () => { setSearchQuery(""); setFilterType("all"); setFilterDifficulty("all"); setEquipment("all"); setMaxDuration(null); setOnlyNew(false); };
+  const renderCard = (workout: Workout, i: number) => (
+    <WorkoutCard key={workout.id} workout={workout} index={i} favorite={favoriteWorkouts.includes(workout.id)} queued={queue.includes(workout.id)}
+      timesDone={doneByWorkout.get(workout.id)?.count ?? 0} lastDoneAt={doneByWorkout.get(workout.id)?.last}
+      onFavorite={toggleFavorite} onQueue={addToQueue} onPreview={setPreviewWorkout} onStart={startWorkout} />
+  );
 
   const stats = { total: allWorkouts.length, completed: history.stats.totalSessions, favorites: favoriteWorkouts.length, streak: history.stats.currentStreak };
 
@@ -102,7 +126,7 @@ const Workouts = () => {
       <div className="min-h-screen bg-background pb-24">
         {/* Glass Header */}
         <div className="relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary/80 to-accent-foreground" />
+          <div className="absolute inset-0 premium-hero-bg" />
           <div className="absolute inset-0 bg-gradient-to-t from-background/20 to-transparent" />
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="relative pt-12 pb-8 px-4 text-primary-foreground">
             <div className="flex items-center justify-between mb-5">
@@ -143,7 +167,7 @@ const Workouts = () => {
                 { icon: ListPlus, value: queue.length, label: "Queued" },
               ].map((s, i) => (
                 <motion.div key={s.label} initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: i * 0.08 }}
-                  className="bg-primary-foreground/10 backdrop-blur-sm rounded-xl p-2.5 text-center border border-primary-foreground/10">
+                  className="bg-primary-foreground/10 backdrop-blur-sm rounded-2xl p-2.5 text-center border border-primary-foreground/15 shadow-[inset_0_1px_0_hsl(0_0%_100%/0.25)]">
                   <s.icon className="h-4 w-4 mx-auto mb-1 text-primary-foreground/80" />
                   <div className="text-lg font-bold leading-tight">{s.value}</div>
                   <div className="text-[10px] text-primary-foreground/60">{s.label}</div>
@@ -226,6 +250,12 @@ const Workouts = () => {
                 </SelectContent>
               </Select>
             </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button size="sm" variant={maxDuration === 20 ? "default" : "outline"} aria-pressed={maxDuration === 20} className="h-8 rounded-full text-xs" onClick={() => setMaxDuration(maxDuration === 20 ? null : 20)}><Clock className="mr-1 h-3.5 w-3.5" />20 min or less</Button>
+              <Button size="sm" variant={onlyNew ? "default" : "outline"} aria-pressed={onlyNew} className="h-8 rounded-full text-xs" onClick={() => setOnlyNew(!onlyNew)}><Sparkles className="mr-1 h-3.5 w-3.5" />Not done yet</Button>
+              <span className="ml-auto text-xs text-muted-foreground" aria-live="polite">{filteredWorkouts.length} of {allWorkouts.length} workouts</span>
+              {filtersActive && <Button size="sm" variant="ghost" className="h-8 text-xs" onClick={clearFilters}><X className="mr-1 h-3.5 w-3.5" />Clear filters</Button>}
+            </div>
             {queue.length > 0 && (
               <div className="rounded-xl border border-border/30 bg-card/60 p-3">
                 <div className="mb-2 flex items-center gap-2 text-sm font-semibold"><ListPlus className="h-4 w-4 text-primary" />Workout queue <Badge variant="secondary">{queue.length}</Badge></div>
@@ -264,60 +294,7 @@ const Workouts = () => {
                       </CardContent>
                     </Card>
                   ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      {filteredWorkouts.map((workout, i) => (
-                        <motion.div key={workout.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
-                          <Card className="overflow-hidden border-border/20 bg-card/60 backdrop-blur-sm hover:bg-card/80 hover:shadow-lg transition-all duration-300">
-                            <CardHeader className="pb-2">
-                              <div className="flex items-start justify-between">
-                                <div className="flex-1 min-w-0">
-                                  <CardTitle className="text-base font-semibold text-foreground truncate">{workout.title}</CardTitle>
-                                  <CardDescription className="text-sm mt-0.5 line-clamp-2">{workout.description}</CardDescription>
-                                </div>
-                                <div className="flex items-center gap-1 ml-2 shrink-0">
-                                  <Button variant="ghost" size="sm" onClick={() => toggleFavorite(workout.id)} className="p-1.5 h-auto">
-                                    <Heart className={`h-4 w-4 ${favoriteWorkouts.includes(workout.id) ? "fill-destructive text-destructive" : "text-muted-foreground"}`} />
-                                  </Button>
-                                </div>
-                              </div>
-                              <div className="flex items-center gap-2 mt-2 flex-wrap">
-                                <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                                  <Clock className="h-3.5 w-3.5" />
-                                  <span>{workout.duration}</span>
-                                </div>
-                                <Badge variant="outline" className="text-[10px] px-1.5 py-0 h-5">{workout.level}</Badge>
-                                <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-5">{workout.category}</Badge>
-                              </div>
-                            </CardHeader>
-                            <CardContent className="pt-0 pb-3">
-                              <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                                  <span className="flex items-center gap-1"><Flame className="h-3.5 w-3.5" />{workout.exercises?.length || 8} exercises</span>
-                                  <span className="flex items-center gap-1"><Zap className="h-3.5 w-3.5" />~{workout.calories ?? 250} cal</span>
-                                </div>
-                                <div className="flex items-center gap-1.5">
-                                 <Button size="sm" variant="ghost" aria-label={`Add ${workout.title} to queue`} disabled={queue.includes(workout.id)} onClick={() => updateQueue([...queue, workout.id])} className="h-8 px-2"><ListPlus className="h-3.5 w-3.5" /></Button>
-                                {workout.videoUrl && (
-                                  <Button size="sm" variant="outline" onClick={() => setPreviewWorkout(workout)}
-                                    className="h-8 text-xs rounded-lg">
-                                    <Video className="h-3.5 w-3.5 mr-1" />Watch
-                                  </Button>
-                                )}
-                                {completedWorkouts.includes(workout.id) ? (
-                                  <Badge className="bg-accent text-accent-foreground text-[10px]">✓ Done</Badge>
-                                ) : (
-                                  <Button size="sm" onClick={() => navigate(`/workout-detail/${workout.id}`)}
-                                    className="h-8 text-xs rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm">
-                                    <PlayCircle className="h-3.5 w-3.5 mr-1" />Start
-                                  </Button>
-                                )}
-                                </div>
-                              </div>
-                            </CardContent>
-                          </Card>
-                        </motion.div>
-                      ))}
-                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">{filteredWorkouts.map(renderCard)}</div>
                   )}
                 </TabsContent>
 
@@ -331,32 +308,7 @@ const Workouts = () => {
                        <CardDescription>Explore guided sessions from the workout library</CardDescription>
                     </CardHeader>
                   </Card>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {allWorkouts.filter((w) => w.level === "beginner").slice(0, 2).map((w, i) => (
-                      <motion.div key={w.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08 }}>
-                        <Card className="border-primary/20 bg-card/60 backdrop-blur-sm hover:shadow-lg transition-all">
-                          <CardHeader className="pb-2">
-                            <div className="flex items-center gap-3">
-                              <div className="p-2 bg-primary/10 rounded-xl"><Dumbbell className="h-5 w-5 text-primary" /></div>
-                              <div className="flex-1 min-w-0">
-                                <CardTitle className="text-base">{w.title}</CardTitle>
-                                <CardDescription className="text-sm">{w.description}</CardDescription>
-                              </div>
-                              <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px] shrink-0">Beginner</Badge>
-                            </div>
-                          </CardHeader>
-                          <CardContent className="pt-0">
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                                <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{w.duration}m</span>
-                              </div>
-                              <Button size="sm" onClick={() => navigate(`/workout-detail/${w.id}`)} className="h-8 text-xs rounded-lg"><PlayCircle className="h-3.5 w-3.5 mr-1" />Try Now</Button>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      </motion.div>
-                    ))}
-                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">{allWorkouts.filter((w) => w.level === "beginner").map(renderCard)}</div>
                 </TabsContent>
 
                 <TabsContent value="plans" className="space-y-3 mt-0">
@@ -366,26 +318,7 @@ const Workouts = () => {
                        <CardDescription>Choose a session to view exercises and get started</CardDescription>
                     </CardHeader>
                   </Card>
-                  {allWorkouts.filter((w) => w.level === "intermediate").slice(0, 2).map((p, i) => (
-                    <motion.div key={p.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08 }}>
-                      <Card className="border-border/20 bg-card/60 backdrop-blur-sm hover:shadow-lg transition-all">
-                        <CardHeader className="pb-2">
-                          <CardTitle className="text-base">{p.title}</CardTitle>
-                          <CardDescription>{p.description}</CardDescription>
-                        </CardHeader>
-                        <CardContent className="pt-0">
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                              <span>{p.exercises.length} exercises</span>
-                              <span>{p.duration}m</span>
-                              <Badge variant="outline" className="text-[10px] h-5">{p.level}</Badge>
-                            </div>
-                            <Button size="sm" onClick={() => navigate(`/workout-detail/${p.id}`)} className="h-8 text-xs rounded-lg">Start</Button>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </motion.div>
-                  ))}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">{allWorkouts.filter((w) => w.level === "intermediate").map(renderCard)}</div>
                 </TabsContent>
 
                 <TabsContent value="favorites" className="space-y-3 mt-0">
@@ -398,29 +331,7 @@ const Workouts = () => {
                       </CardContent>
                     </Card>
                   ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      {allWorkouts.filter((w) => favoriteWorkouts.includes(w.id)).map((workout, i) => (
-                        <motion.div key={workout.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
-                          <Card className="border-border/20 bg-card/60 backdrop-blur-sm hover:shadow-lg transition-all">
-                            <CardHeader className="pb-2">
-                              <CardTitle className="text-base">{workout.title}</CardTitle>
-                              <CardDescription>{workout.description}</CardDescription>
-                            </CardHeader>
-                            <CardContent className="pt-0">
-                              <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                                  <Clock className="h-3.5 w-3.5" /><span>{workout.duration}</span>
-                                  <Badge variant="outline" className="text-[10px] h-5">{workout.level}</Badge>
-                                </div>
-                                <Button size="sm" onClick={() => navigate(`/workout-detail/${workout.id}`)} className="h-8 text-xs rounded-lg">
-                                  <PlayCircle className="h-3.5 w-3.5 mr-1" />Start
-                                </Button>
-                              </div>
-                            </CardContent>
-                          </Card>
-                        </motion.div>
-                      ))}
-                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">{allWorkouts.filter((w) => favoriteWorkouts.includes(w.id)).map(renderCard)}</div>
                   )}
                 </TabsContent>
 

@@ -1,6 +1,11 @@
 import { TrainingRecordLinks } from "@/components/body/training-record-links";
 import { ProfileToolkit } from "@/components/extras/page-toolkits";
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { useWorkoutHistory } from "@/hooks/use-workout-history";
+import { achievementsFor, categoryBalance, levelFor, trainingScore, xpFor, MONTHLY_SESSION_TARGET } from "@/lib/profile-progress";
+import { getAllWorkouts } from "@/data/workouts";
+import { TiltCard } from "@/components/ui/tilt-card";
+import { Lock, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MobileNav } from "@/components/mobile-nav";
 import { ProfileEditor } from "@/components/profile-editor";
@@ -8,7 +13,6 @@ import { useToast } from "@/components/ui/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Shield, CreditCard, Settings, User, Bell, Trophy, Activity, Share2, Target, Sparkles, Apple, PlugZap, HeartPulse, Download } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { userProfile } from "@/data/user";
 import { motion, AnimatePresence } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -50,8 +54,21 @@ const Profile = () => {
   const { user, loading: authLoading } = useEnhancedAuth();
   const [activeTab, setActiveTab] = useState("profile");
   const [currentVersion, setCurrentVersion] = useState(() => getInstalledVersion());
-  // Read-only stats fallback from local activity data — never treated as identity
-  const [localStats, setLocalStats] = useState(userProfile.stats);
+  // Every number on this page comes from the account's recorded workout sessions.
+  const history = useWorkoutHistory();
+  const localStats = useMemo(() => ({
+    workoutsCompleted: history.stats.totalSessions,
+    streakDays: history.stats.currentStreak,
+    caloriesBurned: history.stats.estimatedCalories,
+  }), [history.stats]);
+  const xp = xpFor(history.stats);
+  const level = levelFor(xp);
+  const achievements = useMemo(() => achievementsFor(history.stats), [history.stats]);
+  const score = trainingScore(history.stats);
+  const balance = useMemo(() => {
+    const categories = new Map(getAllWorkouts().map((w) => [w.id, w.category as string]));
+    return categoryBalance(history.sessions, (id) => categories.get(id));
+  }, [history.sessions]);
   const {
     profile: cloudProfile,
     isLoading: profileLoading,
@@ -70,14 +87,6 @@ const Profile = () => {
   useEffect(() => {
     const syncVersion = () => setCurrentVersion(getInstalledVersion());
     window.addEventListener("versionUpdated", syncVersion);
-    // Pull local activity stats only (workouts count etc.) — not identity
-    try {
-      const saved = localStorage.getItem("fitfusion-profile");
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed?.stats) setLocalStats((s: typeof userProfile.stats) => ({ ...s, ...parsed.stats }));
-      }
-    } catch {}
     return () => window.removeEventListener("versionUpdated", syncVersion);
   }, []);
 
@@ -172,7 +181,7 @@ const Profile = () => {
     <div className="min-h-screen bg-background pb-24">
       {/* Header */}
       <div className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary/80 to-accent-foreground" />
+        <div className="absolute inset-0 premium-hero-bg" />
         <div className="absolute inset-0 bg-gradient-to-t from-background/20 to-transparent" />
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="relative pt-12 pb-8 px-4 text-primary-foreground">
           <div className="flex items-center gap-4 mb-5">
@@ -205,12 +214,12 @@ const Profile = () => {
             {[
               { value: localStats.workoutsCompleted || 0, label: "Workouts" },
               { value: localStats.streakDays || 0, label: "Streak" },
-              { value: `${Math.round((localStats.caloriesBurned || 0) / 1000)}k`, label: "Calories" },
-            ].map((s) => (
-              <div key={s.label} className="bg-primary-foreground/10 backdrop-blur-sm rounded-xl p-3 text-center border border-primary-foreground/10">
-                <div className="text-xl font-bold leading-tight">{s.value}</div>
+              { value: (localStats.caloriesBurned || 0).toLocaleString(), label: "Est. calories" },
+            ].map((s, i) => (
+              <TiltCard key={s.label} index={i} max={8} className="bg-primary-foreground/10 backdrop-blur-sm p-3 text-center border border-primary-foreground/15 shadow-[inset_0_1px_0_hsl(0_0%_100%/0.25)]">
+                <div data-sensitive tabIndex={0} className="text-xl font-bold leading-tight rounded">{s.value}</div>
                 <div className="text-[10px] text-primary-foreground/60">{s.label}</div>
-              </div>
+              </TiltCard>
             ))}
           </div>
         </motion.div>
@@ -238,11 +247,11 @@ const Profile = () => {
                   email={userEmail || undefined}
                   avatarUrl={displayAvatar}
                   memberSince={cloudProfile?.created_at ? new Date(cloudProfile.created_at).getFullYear().toString() : undefined}
-                  level={Math.max(1, Math.floor((localStats.workoutsCompleted || 0) / 10) + 1)}
+                  level={level.level}
                   workouts={localStats.workoutsCompleted || 0}
                   streak={localStats.streakDays || 0}
                   calories={localStats.caloriesBurned || 0}
-                  fitnessScore={78}
+                  fitnessScore={score}
                   goal={cloudProfile?.fitness_goals?.[0] || "Stay Fit"}
                   userId={user?.id ?? null}
                 />
@@ -269,8 +278,9 @@ const Profile = () => {
                         { icon: Shield, label: "Privacy", desc: "Data protection", href: "/privacy" },
                         { icon: CreditCard, label: "Subscription", desc: "Manage billing", href: "/subscription" },
                         { icon: Bell, label: "Notifications", desc: "Alert preferences", href: "/notifications" },
-                      ].map((item) => (
-                        <Button key={item.label} variant="outline" className="w-full justify-between h-auto p-3 rounded-xl border-border/20 bg-card/40 hover:bg-card/60"
+                      ].map((item, i) => (
+                        <TiltCard key={item.label} index={i} className="rounded-xl">
+                        <Button variant="outline" className="w-full justify-between h-auto p-3 rounded-xl border-border/20 bg-card/40 hover:bg-card/60"
                           onClick={() => navigate(item.href)}>
                           <div className="flex items-center gap-2.5">
                             <div className="p-1.5 rounded-lg bg-primary/10"><item.icon className="h-4 w-4 text-primary" /></div>
@@ -281,6 +291,7 @@ const Profile = () => {
                           </div>
                           {item.badge && <Badge variant="outline" className="text-[10px] h-5">{item.badge}</Badge>}
                         </Button>
+                        </TiltCard>
                       ))}
                     </div>
                   </CardContent>
@@ -303,58 +314,51 @@ const Profile = () => {
 
 
               <TabsContent value="achievements" className="space-y-3 mt-0">
-                {/* Level & Badges */}
-                <Card className="border-primary/20 bg-gradient-to-r from-primary/5 to-accent/5 backdrop-blur-sm">
-                  <CardContent className="pt-5 pb-4">
-                    <div className="flex items-center gap-4 mb-4">
-                      <div className="relative">
-                        <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary to-accent-foreground flex items-center justify-center shadow-lg">
-                          <span className="text-2xl font-black text-primary-foreground">12</span>
+                {/* Level and achievements from recorded sessions */}
+                <TiltCard index={0}>
+                  <Card className="border-primary/20 bg-gradient-to-r from-primary/5 to-accent/5">
+                    <CardContent className="pt-5 pb-4">
+                      <div className="flex items-center gap-4">
+                        <div className="relative shrink-0">
+                          <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary to-accent-foreground flex items-center justify-center shadow-lg">
+                            <span className="text-2xl font-black text-primary-foreground">{level.level}</span>
+                          </div>
+                          <div className="absolute -bottom-1 -right-1 bg-accent text-accent-foreground text-[9px] font-bold px-1.5 py-0.5 rounded-full">LVL</div>
                         </div>
-                        <div className="absolute -bottom-1 -right-1 bg-accent text-accent-foreground text-[9px] font-bold px-1.5 py-0.5 rounded-full">LVL</div>
-                      </div>
-                      <div className="flex-1">
-                        <h3 className="text-base font-bold text-foreground">Fitness Warrior</h3>
-                        <p className="text-xs text-muted-foreground mb-2">1,240 / 2,000 XP to next level</p>
-                        <div className="w-full bg-muted/30 rounded-full h-2">
-                          <div className="bg-primary h-2 rounded-full transition-all" style={{ width: "62%" }} />
+                        <div className="flex-1 min-w-0">
+                          <h3 className="text-base font-bold text-foreground">Level {level.level}</h3>
+                          <p className="text-xs text-muted-foreground mb-2">{level.into} / {level.needed} XP to next level · {xp.toLocaleString()} XP total</p>
+                          <div className="w-full bg-muted/40 rounded-full h-2" role="progressbar" aria-label="Level progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={level.percent}>
+                            <div className="progress-shine bg-primary h-2 rounded-full transition-all duration-700" style={{ width: `${level.percent}%` }} />
+                          </div>
+                          <p className="mt-2 text-[11px] text-muted-foreground">50 XP per finished session, 20 XP per day of your current streak.</p>
                         </div>
                       </div>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {["🔥 7-Day Streak", "💪 100 Workouts", "🏃 Marathon Ready", "⭐ Early Bird", "🎯 Goal Setter"].map((badge) => (
-                        <Badge key={badge} variant="outline" className="text-xs bg-card/60 border-border/30">{badge}</Badge>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
+                    </CardContent>
+                  </Card>
+                </TiltCard>
 
-                <Card className="border-border/20 bg-card/60 backdrop-blur-sm">
+                <Card className="border-border/20 bg-card/60">
                   <CardHeader className="pb-3">
                     <CardTitle className="text-base">Achievements</CardTitle>
-                    <CardDescription className="text-sm">Your fitness milestones</CardDescription>
+                    <CardDescription className="text-sm">{achievements.filter((a) => a.earned).length} of {achievements.length} earned from your recorded sessions</CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                      {[
-                        { icon: Trophy, label: "First Workout", status: "Completed", opacity: "" },
-                        { icon: Shield, label: "7-Day Streak", status: "Unlocked", opacity: "" },
-                        { icon: Activity, label: "30-Day Challenge", status: "In Progress", opacity: "" },
-                        { icon: Trophy, label: "50 Workouts", status: "78%", opacity: "" },
-                        { icon: Shield, label: "Community Star", status: "Locked", opacity: "opacity-40" },
-                        { icon: Activity, label: "Iron Will", status: "Locked", opacity: "opacity-40" },
-                      ].map((a) => (
-                        <div key={a.label} className={`flex flex-col items-center p-4 rounded-xl border border-border/20 bg-muted/20 ${a.opacity}`}>
-                          <a.icon className="h-7 w-7 text-primary mb-2" />
-                          <h4 className="text-sm font-medium text-foreground text-center">{a.label}</h4>
-                          <p className="text-[10px] text-muted-foreground">{a.status}</p>
-                        </div>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                      {achievements.map((a, i) => (
+                        <TiltCard key={a.id} index={i} max={8} data-testid={`achievement-${a.id}`}
+                          className={`flex flex-col items-center gap-1 p-3 rounded-xl border text-center ${a.earned ? "border-primary/40 bg-primary/10" : "border-border/30 bg-muted/20"}`}>
+                          {a.earned ? <CheckCircle2 className="h-6 w-6 text-primary" /> : <Lock className="h-6 w-6 text-muted-foreground" />}
+                          <h4 className="text-sm font-medium text-foreground">{a.label}</h4>
+                          <p className="text-[10px] text-muted-foreground">{a.earned ? "Earned" : `${a.value} / ${a.target}`}</p>
+                          <div className="w-full bg-muted/40 rounded-full h-1" aria-hidden="true"><div className="bg-primary h-1 rounded-full transition-all duration-700" style={{ width: `${a.percent}%` }} /></div>
+                        </TiltCard>
                       ))}
                     </div>
                   </CardContent>
                 </Card>
                 <AwardsExtras
-                  xp={(localStats.workoutsCompleted || 0) * 50 + (localStats.streakDays || 0) * 20}
+                  xp={xp}
                   workouts={localStats.workoutsCompleted || 0}
                   streak={localStats.streakDays || 0}
                   calories={localStats.caloriesBurned || 0}
@@ -398,42 +402,37 @@ const Profile = () => {
 
 
 
-                {/* Fitness Score Dashboard */}
-                <Card className="border-primary/20 bg-gradient-to-r from-primary/5 to-accent/5 backdrop-blur-sm">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="flex items-center gap-2 text-base"><Activity className="h-4 w-4 text-primary" />Fitness Score</CardTitle>
-                    <CardDescription className="text-sm">Your overall fitness rating</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="flex items-center gap-5 mb-4">
-                      <div className="relative w-20 h-20">
-                        <svg className="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
-                          <circle cx="40" cy="40" r="35" fill="none" className="stroke-muted/30" strokeWidth="6" />
-                          <circle cx="40" cy="40" r="35" fill="none" className="stroke-primary" strokeWidth="6" strokeDasharray={`${78 * 2.2} 220`} strokeLinecap="round" />
-                        </svg>
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <span className="text-xl font-black text-foreground">78</span>
+                {/* Training score from the last 30 days of recorded sessions */}
+                <TiltCard index={0}>
+                  <Card className="border-primary/20 bg-gradient-to-r from-primary/5 to-accent/5">
+                    <CardHeader className="pb-3">
+                      <CardTitle className="flex items-center gap-2 text-base"><Activity className="h-4 w-4 text-primary" />Training score</CardTitle>
+                      <CardDescription className="text-sm">{history.stats.thisMonth} of {MONTHLY_SESSION_TARGET} sessions in the last 30 days (three a week)</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="flex items-center gap-5">
+                        <div className="relative w-20 h-20 shrink-0">
+                          <svg className="w-20 h-20 -rotate-90" viewBox="0 0 80 80" role="img" aria-label={`Training score ${score} out of 100`}>
+                            <circle cx="40" cy="40" r="35" fill="none" className="stroke-muted/30" strokeWidth="6" />
+                            <circle cx="40" cy="40" r="35" fill="none" className="stroke-primary transition-all duration-700" strokeWidth="6" strokeDasharray={`${score * 2.2} 220`} strokeLinecap="round" />
+                          </svg>
+                          <div className="absolute inset-0 flex items-center justify-center"><span data-testid="training-score" className="text-xl font-black text-foreground">{score}</span></div>
+                        </div>
+                        <div className="flex-1 space-y-2 min-w-0">
+                          {balance.length === 0 ? (
+                            <p className="text-sm text-muted-foreground">No sessions recorded in the last 30 days. Finish a workout to see your training mix here.</p>
+                          ) : balance.map((b) => (
+                            <div key={b.category} className="flex items-center gap-2">
+                              <span className="text-[11px] text-muted-foreground w-20 capitalize truncate">{b.category}</span>
+                              <div className="flex-1 bg-muted/30 rounded-full h-1.5"><div className="bg-primary h-1.5 rounded-full transition-all duration-700" style={{ width: `${Math.round((b.count / balance[0].count) * 100)}%` }} /></div>
+                              <span className="text-[11px] font-bold text-foreground w-6 text-right">{b.count}</span>
+                            </div>
+                          ))}
                         </div>
                       </div>
-                      <div className="flex-1 space-y-2">
-                        {[
-                          { label: "Strength", score: 82 },
-                          { label: "Cardio", score: 75 },
-                          { label: "Flexibility", score: 68 },
-                          { label: "Consistency", score: 90 },
-                        ].map((s) => (
-                          <div key={s.label} className="flex items-center gap-2">
-                            <span className="text-[10px] text-muted-foreground w-16">{s.label}</span>
-                            <div className="flex-1 bg-muted/30 rounded-full h-1.5">
-                              <div className="bg-primary h-1.5 rounded-full transition-all" style={{ width: `${s.score}%` }} />
-                            </div>
-                            <span className="text-[10px] font-bold text-foreground w-6 text-right">{s.score}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
+                    </CardContent>
+                  </Card>
+                </TiltCard>
 
                 <Card className="border-border/20 bg-card/60 backdrop-blur-sm">
                   <CardHeader className="pb-3">
@@ -452,8 +451,8 @@ const Profile = () => {
                       </div>
                     </div>
                     <div className="p-3 bg-gradient-to-r from-primary/5 to-accent/5 rounded-xl">
-                      <div className="text-xl font-bold text-primary">{Math.round((localStats.caloriesBurned || 0) / 1000)}k</div>
-                      <div className="text-xs text-muted-foreground">Total Calories Burned</div>
+                      <div data-sensitive tabIndex={0} className="text-xl font-bold text-primary rounded">{(localStats.caloriesBurned || 0).toLocaleString()}</div>
+                      <div className="text-xs text-muted-foreground">Estimated calories from recorded sessions</div>
                     </div>
                   </CardContent>
                 </Card>

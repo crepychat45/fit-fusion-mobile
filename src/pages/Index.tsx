@@ -215,8 +215,8 @@ const Index = () => {
 
           {/* AI Banner */}
           <motion.div variants={fadeUp} className="px-4">
-            <div className="relative rounded-2xl overflow-hidden bg-gradient-to-r from-primary via-primary/80 to-accent-foreground p-5 shadow-lg">
-              <div className="absolute inset-0 bg-gradient-to-br from-primary/90 to-primary/60" />
+            <div className="relative rounded-2xl overflow-hidden premium-hero-bg p-5 shadow-lg">
+              <div className="absolute inset-0 bg-gradient-to-br from-primary/40 to-transparent" />
               <div className="relative z-10 text-primary-foreground">
                 <div className="flex items-center gap-2 mb-2">
                   <Sparkles className="h-5 w-5" />
