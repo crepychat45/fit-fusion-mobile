@@ -3,6 +3,14 @@ import { activePlan, hasMemberTool } from "./premium-access";
 const now = Date.parse("2026-11-10T12:00:00Z");
 const paid = { user_id: "member", plan_id: "pro", status: "active", environment: "live", expires_at: "2026-12-10T12:00:00Z" };
 describe("verified member access", () => {
+  it("keeps repeat review Pro+ and exercise coverage Elite+", () => {
+    expect(hasMemberTool(null, "repeatReview")).toBe(false);
+    expect(hasMemberTool("starter", "repeatReview")).toBe(false);
+    expect(hasMemberTool("pro", "repeatReview")).toBe(true);
+    expect(hasMemberTool("pro", "exerciseCoverage")).toBe(false);
+    expect(hasMemberTool("elite", "exerciseCoverage")).toBe(true);
+    expect(hasMemberTool("ultimate", "exerciseCoverage")).toBe(true);
+  });
   it("keeps strength trends Pro+ and exports Elite+", () => {
     expect(hasMemberTool(null, "strengthTrend")).toBe(false);
     expect(hasMemberTool("starter", "strengthTrend")).toBe(false);

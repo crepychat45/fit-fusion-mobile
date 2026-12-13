@@ -167,10 +167,10 @@ const Workouts = () => {
                 { icon: ListPlus, value: queue.length, label: "Queued" },
               ].map((s, i) => (
                 <motion.div key={s.label} initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: i * 0.08 }}
-                  className="bg-primary-foreground/10 backdrop-blur-sm rounded-2xl p-2.5 text-center border border-primary-foreground/15 shadow-[inset_0_1px_0_hsl(0_0%_100%/0.25)]">
+                  className="bg-primary-foreground/10 backdrop-blur-sm rounded-2xl p-2.5 text-center border border-primary-foreground/15 card-premium">
                   <s.icon className="h-4 w-4 mx-auto mb-1 text-primary-foreground/80" />
                   <div className="text-lg font-bold leading-tight">{s.value}</div>
-                  <div className="text-[10px] text-primary-foreground/60">{s.label}</div>
+                  <div className="text-[10px] text-primary-foreground/80">{s.label}</div>
                 </motion.div>
               ))}
             </div>
@@ -353,7 +353,7 @@ const Workouts = () => {
                 controls
                 playsInline
                 preload="metadata"
-                className="w-full rounded-xl bg-black"
+                className="w-full rounded-lg bg-foreground"
               />
             )}
             <p className="text-sm text-muted-foreground">{previewWorkout?.description}</p>

@@ -1,3 +1,15 @@
+# Premium design and real-controls upgrade
+- [x] Shared semantic crystal surfaces, readable typography, blue/green/energy accents and reduced-motion card feedback
+- [x] Workouts cards with recorded completion count/latest date, repeat action, not-yet-done/short-session filters and clear filters
+- [x] Profile recorded-session stats, earned achievements, XP and transparent session-target training score
+- [x] One root privacy cover/masking consumer; remove page-only conflicting effects
+- [x] Pro repeat-workout comparison and Elite recorded-exercise coverage, unchanged prices and verified membership only
+- [ ] Signed-in mobile/desktop, card controls, profile tabs and privacy persistence verification
+- [ ] Regression tests and current preview error check
+- [ ] Comprehensive all-page fake-control/bug audit (not finished in this design milestone)
+- [ ] Physical smartwatch/native screenshot/push verification (blocked: supported devices unavailable)
+- [ ] Paid member-tool end-to-end verification (blocked: no verified paid test account; do not simulate membership)
+
 # December overall upgrade — 8.9.0
 - [x] Private body/strength journal, account-scoped policies and explicit legacy import
 - [x] Pro+ estimated strength trend and Elite+ strength report; unchanged prices

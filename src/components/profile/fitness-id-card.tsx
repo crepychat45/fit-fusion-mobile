@@ -22,6 +22,7 @@ interface FitnessIDCardProps {
   streak?: number;
   calories?: number;
   fitnessScore?: number;
+  scoreLabel?: string;
   goal?: string;
   memberId?: string;
   userId?: string | null;
@@ -55,6 +56,7 @@ export const FitnessIDCard: React.FC<FitnessIDCardProps> = ({
   streak = 0,
   calories = 0,
   fitnessScore = 0,
+  scoreLabel = "Score",
   goal = "Stay Fit",
   memberId,
   userId,
@@ -112,7 +114,7 @@ export const FitnessIDCard: React.FC<FitnessIDCardProps> = ({
         "⚡ Level " + level + " Athlete",
         "🔥 " + streak + "-day streak",
         "💪 " + workouts + " workouts logged",
-        "🏆 Score " + fitnessScore + "/100",
+        "🏆 " + scoreLabel + " " + fitnessScore + "/100",
       ];
       return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
         ${defs}
@@ -169,8 +171,8 @@ export const FitnessIDCard: React.FC<FitnessIDCardProps> = ({
           ${[
             { label: "WORKOUTS", value: String(workouts), color: "#93c5fd" },
             { label: "STREAK", value: `${streak}d`, color: "#fbbf24" },
-            { label: "CALORIES", value: `${Math.round(calories / 1000)}k`, color: "#f97316" },
-            { label: "SCORE", value: String(fitnessScore), color: "#34d399" },
+            { label: "EST. CALORIES", value: `${Math.round(calories / 1000)}k`, color: "#f97316" },
+            { label: scoreLabel.toUpperCase(), value: String(fitnessScore), color: "#34d399" },
           ]
             .map(
               (s, i) => `
@@ -395,8 +397,8 @@ export const FitnessIDCard: React.FC<FitnessIDCardProps> = ({
                   {[
                     { icon: Dumbbell, label: "Workouts", value: String(workouts), color: "text-blue-300" },
                     { icon: Flame, label: "Streak", value: `${streak}d`, color: "text-amber-300" },
-                    { icon: Sparkles, label: "Cal", value: `${Math.round(calories / 1000)}k`, color: "text-orange-300" },
-                    { icon: Trophy, label: "Score", value: String(fitnessScore), color: "text-emerald-300" },
+                    { icon: Sparkles, label: "Est. cal", value: `${Math.round(calories / 1000)}k`, color: "text-orange-300" },
+                    { icon: Trophy, label: scoreLabel, value: String(fitnessScore), color: "text-emerald-300" },
                   ].map((s) => (
                     <div key={s.label} className="text-center min-w-0 px-0.5">
                       <div className={`text-[13px] sm:text-lg font-black leading-none truncate ${s.color}`}>{s.value}</div>
@@ -450,7 +452,7 @@ export const FitnessIDCard: React.FC<FitnessIDCardProps> = ({
                     <div className="grid gap-1 text-[10px] sm:text-xs">
                       <div className="rounded-md bg-white/5 border border-white/10 px-2 py-1 truncate">⚡ Level {level} Athlete</div>
                       <div className="rounded-md bg-white/5 border border-white/10 px-2 py-1 truncate">🔥 {streak}-day streak</div>
-                      <div className="rounded-md bg-white/5 border border-white/10 px-2 py-1 truncate">🏆 Score {fitnessScore}/100</div>
+                      <div className="rounded-md bg-white/5 border border-white/10 px-2 py-1 truncate">🏆 {scoreLabel} {fitnessScore}/100</div>
                     </div>
                   </div>
                 </div>

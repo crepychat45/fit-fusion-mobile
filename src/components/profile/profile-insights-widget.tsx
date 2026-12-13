@@ -10,7 +10,7 @@ interface Props {
 }
 
 /**
- * Liquid-glass "AI Insights" card — a lightweight, deterministic summariser
+ * Liquid-glass "Training insights" card — a lightweight, deterministic summariser
  * that surfaces motivational insights derived from user stats. No network.
  */
 export const ProfileInsightsWidget: React.FC<Props> = ({ workouts, streak, calories }) => {
@@ -20,19 +20,19 @@ export const ProfileInsightsWidget: React.FC<Props> = ({ workouts, streak, calor
       icon: TrendingUp,
       label: "Momentum",
       value: workouts > 50 ? "Elite" : workouts > 20 ? "Strong" : workouts > 5 ? "Rising" : "Starter",
-      tone: "text-emerald-500",
+      tone: "text-accent-foreground",
     });
     items.push({
       icon: Flame,
       label: "Streak Tier",
       value: streak >= 30 ? "🔥 Legendary" : streak >= 14 ? "Blazing" : streak >= 7 ? "On Fire" : "Warming Up",
-      tone: "text-orange-500",
+      tone: "text-energy",
     });
     items.push({
       icon: Heart,
-      label: "Vitality",
-      value: calories > 50000 ? "Peak" : calories > 10000 ? "Healthy" : "Building",
-      tone: "text-rose-500",
+      label: "Est. calories",
+      value: calories.toLocaleString(),
+      tone: "text-primary",
     });
     items.push({
       icon: Award,
@@ -55,7 +55,7 @@ export const ProfileInsightsWidget: React.FC<Props> = ({ workouts, streak, calor
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <Sparkles className="h-4 w-4 text-primary" />
-          AI Insights
+          Training insights
           <Badge variant="outline" className="text-[10px] h-5 ml-auto">Live</Badge>
         </CardTitle>
         <CardDescription className="text-xs">Personalised takeaways from your activity</CardDescription>
@@ -66,7 +66,7 @@ export const ProfileInsightsWidget: React.FC<Props> = ({ workouts, streak, calor
             <div key={it.label} className="p-3 rounded-xl border border-border/20 bg-card/40 backdrop-blur-sm">
               <div className="flex items-center gap-1.5 mb-1">
                 <it.icon className={`h-3.5 w-3.5 ${it.tone}`} />
-                <span className="text-[10px] uppercase tracking-wide text-muted-foreground">{it.label}</span>
+                <span className="text-[10px] uppercase text-muted-foreground">{it.label}</span>
               </div>
               <div className="text-sm font-bold text-foreground">{it.value}</div>
             </div>

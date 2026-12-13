@@ -20,12 +20,12 @@ const buttonVariants = cva(
         ghost: "hover:bg-accent/50 backdrop-blur-sm hover:text-accent-foreground hover:shadow-sm",
         link: "text-primary underline-offset-4 hover:underline backdrop-blur-none",
         premium:
-          "bg-gradient-to-r from-primary/90 to-accent/90 backdrop-blur-md text-primary-foreground border border-white/20 hover:from-primary-dark hover:to-accent hover:shadow-xl hover:shadow-primary/30 hover:-translate-y-1",
-        ai: "bg-gradient-to-r from-blue-500/90 to-purple-600/90 backdrop-blur-md text-white border border-white/20 hover:from-blue-600/90 hover:to-purple-700/90 hover:shadow-xl hover:shadow-blue-500/30 hover:-translate-y-1",
+          "bg-primary text-primary-foreground border border-primary/30 hover:bg-primary-dark hover:shadow-lg hover:shadow-primary/20",
+        ai: "bg-primary text-primary-foreground border border-primary/30 hover:bg-primary/90 hover:shadow-lg",
         security:
-          "bg-gradient-to-r from-green-500/90 to-emerald-600/90 backdrop-blur-md text-white border border-white/20 hover:from-green-600/90 hover:to-emerald-700/90 hover:shadow-xl hover:shadow-green-500/30 hover:-translate-y-1",
+          "bg-accent text-accent-foreground border border-accent-foreground/20 hover:bg-accent/80 hover:shadow-md",
         glass:
-          "bg-white/10 backdrop-blur-xl border border-white/20 text-foreground hover:bg-white/20 hover:shadow-lg hover:shadow-white/10 hover:-translate-y-0.5",
+          "bg-card/60 backdrop-blur-lg border border-border/50 text-foreground hover:bg-card/90 hover:shadow-md",
       },
       size: {
         default: "h-10 px-4 py-2",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterMemberHistory, memberCsv, memberReview } from "./member-analytics";
+import { exerciseCoverage, filterMemberHistory, memberCsv, memberReview, repeatReview } from "./member-analytics";
 import type { WorkoutSessionRecord } from "./workout-history";
 const now = new Date(2026, 10, 10, 12);
 const session = (id: string, date: Date, durationSec: number, status: "completed" | "abandoned" = "completed"): WorkoutSessionRecord => ({ id, workoutId: "w", workoutTitle: "Strength", startedAt: date.toISOString(), completedAt: date.toISOString(), durationSec, exercisesCompleted: ["a"], totalExercises: 1, status });
@@ -42,5 +42,22 @@ describe("recorded member analytics", () => {
     expect(filterMemberHistory(records, "", "all", "newest")[0].id).toBe("new");
     expect(filterMemberHistory(records, "", "all", "oldest")[0].id).toBe("old");
     expect(filterMemberHistory(records, "", "all", "longest")[0].id).toBe("old");
+  });
+});
+describe("member training details", () => {
+  it("compares the two latest completions of the same workout", () => {
+    const records = [session("first", new Date(2026, 10, 1), 600), session("second", new Date(2026, 10, 5), 1200), session("third", now, 900), session("abandoned", now, 3600, "abandoned")];
+    expect(repeatReview(records, now)[0]).toMatchObject({ latestId: "third", previousId: "second", changeMinutes: -5, latestMinutes: 15, previousMinutes: 20 });
+  });
+  it("does not compare different workouts or a lone completion", () => {
+    const records = [session("one", now, 600), { ...session("two", now, 900), workoutId: "other" }];
+    expect(repeatReview(records, now)).toEqual([]);
+  });
+  it("ignores invalid and future session durations and dates", () => {
+    expect(repeatReview([session("good", now, 600), session("bad", now, -1), session("future", new Date(2026, 10, 11), 600)], now)).toEqual([]);
+  });
+  it("counts an exercise only once per completed session", () => {
+    const records = [{ ...session("one", now, 600), exercisesCompleted: ["squat", "squat", "push", ""] }, { ...session("two", now, 600), exercisesCompleted: ["squat"] }, session("skip", now, 600, "abandoned")];
+    expect(exerciseCoverage(records)).toEqual([{ id: "squat", sessions: 2 }, { id: "push", sessions: 1 }]);
   });
 });

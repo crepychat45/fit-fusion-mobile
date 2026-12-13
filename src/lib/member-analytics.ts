@@ -56,3 +56,32 @@ const csvCell = (value: string | number) => {
 export function memberCsv(sessions: WorkoutSessionRecord[]): string {
   return ["Date,Workout,Minutes,Exercises completed,Notes", ...sessions.map(s => [s.completedAt, s.workoutTitle, Math.round(s.durationSec / 60), s.exercisesCompleted.length, s.notes ?? ""].map(csvCell).join(","))].join("\r\n");
 }
+/** Two most recent completions per workout. Duration change is descriptive, not a fitness improvement claim. */
+export function repeatReview(records: WorkoutSessionRecord[], now = new Date()) {
+  const groups = new Map<string, WorkoutSessionRecord[]>();
+  for (const session of records) {
+    const at = Date.parse(session.completedAt);
+    if (session.status !== "completed" || !Number.isFinite(at) || at > now.getTime() || !Number.isFinite(session.durationSec) || session.durationSec < 0) continue;
+    const group = groups.get(session.workoutId) ?? [];
+    group.push(session); groups.set(session.workoutId, group);
+  }
+  return [...groups].flatMap(([workoutId, group]) => {
+    group.sort((a, b) => Date.parse(b.completedAt) - Date.parse(a.completedAt) || a.id.localeCompare(b.id));
+    const [latest, previous] = group;
+    if (!latest || !previous) return [];
+    return [{ workoutId, title: latest.workoutTitle, latestId: latest.id, previousId: previous.id, latestAt: latest.completedAt,
+      latestMinutes: Math.round(latest.durationSec / 60), previousMinutes: Math.round(previous.durationSec / 60),
+      changeMinutes: Math.round((latest.durationSec - previous.durationSec) / 60),
+      latestExercises: latest.exercisesCompleted.length, previousExercises: previous.exercisesCompleted.length }];
+  }).sort((a, b) => Date.parse(b.latestAt) - Date.parse(a.latestAt));
+}
+
+/** Counts an exercise at most once per completed session, using recorded exercise IDs. */
+export function exerciseCoverage(records: WorkoutSessionRecord[]) {
+  const counts = new Map<string, number>();
+  for (const session of records) {
+    if (session.status !== "completed") continue;
+    for (const id of new Set(session.exercisesCompleted.filter(Boolean))) counts.set(id, (counts.get(id) ?? 0) + 1);
+  }
+  return [...counts].map(([id, sessions]) => ({ id, sessions })).sort((a, b) => b.sessions - a.sessions || a.id.localeCompare(b.id));
+}

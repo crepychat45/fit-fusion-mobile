@@ -35,3 +35,7 @@
 - Treat security_events as app-reported activity, not trusted authorization or a complete server audit, because authenticated clients can append their own entries.
 - Keep the offline plugin in prompt mode because its autoUpdate mode forces skipWaiting and bypasses the existing user-confirmed update flow.
 - Export account records from user-scoped paginated reads; escape HTML and CSV formulas, and never supply simulated exports or claim ID removal anonymizes free text.
+- Apply saved screen-cover and stat-mask preferences through one root PrivacyShield, not page-mounted effects, so protection survives navigation without competing listeners; switcher covers are best-effort web privacy, not OS screenshot protection.
+- Compute Profile XP, achievements and training score through profile-progress from account-owned workout history; label the score as a session-target measure, never a health assessment.
+- Use semantic crystal surface tokens and the shared TiltCard for lightweight card feedback; cancel queued animation frames on unmount and disable transforms for reduced motion.
+- Compute member repeat comparisons and exercise coverage from recorded completed sessions with verified tier visibility; duration changes are descriptive, not proof of improved fitness.

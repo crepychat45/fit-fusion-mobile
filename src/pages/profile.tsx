@@ -216,9 +216,9 @@ const Profile = () => {
               { value: localStats.streakDays || 0, label: "Streak" },
               { value: (localStats.caloriesBurned || 0).toLocaleString(), label: "Est. calories" },
             ].map((s, i) => (
-              <TiltCard key={s.label} index={i} max={8} className="bg-primary-foreground/10 backdrop-blur-sm p-3 text-center border border-primary-foreground/15 shadow-[inset_0_1px_0_hsl(0_0%_100%/0.25)]">
+              <TiltCard key={s.label} index={i} max={8} className="bg-primary-foreground/10 backdrop-blur-sm p-3 text-center border border-primary-foreground/15 card-premium">
                 <div data-sensitive tabIndex={0} className="text-xl font-bold leading-tight rounded">{s.value}</div>
-                <div className="text-[10px] text-primary-foreground/60">{s.label}</div>
+                <div className="text-[10px] text-primary-foreground/80">{s.label}</div>
               </TiltCard>
             ))}
           </div>
@@ -252,6 +252,7 @@ const Profile = () => {
                   streak={localStats.streakDays || 0}
                   calories={localStats.caloriesBurned || 0}
                   fitnessScore={score}
+                  scoreLabel="Training"
                   goal={cloudProfile?.fitness_goals?.[0] || "Stay Fit"}
                   userId={user?.id ?? null}
                 />

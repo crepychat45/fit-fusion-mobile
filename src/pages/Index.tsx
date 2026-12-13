@@ -86,12 +86,6 @@ const Index = () => {
   return (
     <MainLayout showFooter={false}>
       <div className="min-h-dvh bg-background pb-24 relative overflow-hidden">
-        {/* Ambient background orbs */}
-        <div className="fixed inset-0 pointer-events-none overflow-hidden">
-          <div className="absolute -top-32 -right-32 w-80 h-80 bg-primary/5 rounded-full blur-3xl animate-float" />
-          <div className="absolute -bottom-32 -left-32 w-96 h-96 bg-accent/5 rounded-full blur-3xl animate-float" style={{ animationDelay: "2s" }} />
-        </div>
-
         <WelcomeHeader userName="" showCompactProfile={true} />
 
         <motion.div variants={fadeUp} initial="hidden" animate="visible" className="px-4 mt-4">

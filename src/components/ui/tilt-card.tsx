@@ -1,4 +1,4 @@
-import { useCallback, useRef, type CSSProperties, type HTMLAttributes, type PointerEvent } from "react";
+import { useCallback, useEffect, useRef, type CSSProperties, type HTMLAttributes, type PointerEvent } from "react";
 import { cn } from "@/lib/utils";
 
 function motionReduced() {
@@ -15,6 +15,8 @@ export function TiltCard({ className, style, index, max = 5, onPointerMove, onPo
   HTMLAttributes<HTMLDivElement> & { index?: number; max?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const frame = useRef(0);
+
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
   const place = useCallback((event: PointerEvent<HTMLDivElement>, tilt: boolean) => {
     const node = ref.current;
@@ -47,7 +49,7 @@ export function TiltCard({ className, style, index, max = 5, onPointerMove, onPo
   return (
     <div
       ref={ref}
-      className={cn("tilt-card rounded-2xl", index != null && "card-rise", className)}
+      className={cn("tilt-card rounded-lg", index != null && "card-rise", className)}
       style={index != null ? ({ ...style, "--i": index } as CSSProperties) : style}
       onPointerMove={(event) => { if (event.pointerType === "mouse" && !motionReduced()) place(event, true); onPointerMove?.(event); }}
       onPointerDown={(event) => { place(event, false); onPointerDown?.(event); }}

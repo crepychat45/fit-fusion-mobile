@@ -1,5 +1,12 @@
 # FitFusion Changelog
 
+## Unreleased — Premium design and recorded training tools
+- Shared crystal surfaces, clearer typography, blue/green accents, lightweight card feedback and reduced-motion support.
+- Workouts: completion counts, latest recorded finish, repeat action, short-session and not-yet-done filters.
+- Profile: real account-session totals, earned achievements, XP and a transparent 30-day session-target score.
+- App-wide saved privacy cover and sensitive-stat masking; best-effort web protection, not an OS screenshot guarantee.
+- Pro repeat-workout comparisons and Elite recorded-exercise coverage; prices and payment requirements unchanged.
+
 ## 8.9.0 — 2026-12-09
 - Private, account-saved body measurements and strength sets, local-date trends and explicit legacy body import.
 - Pro+ estimated strength progression and Elite+ JSON strength reports; prices unchanged.
