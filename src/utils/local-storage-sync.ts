@@ -4,11 +4,13 @@
 // survive refresh, logout, force-close, and follow the account across devices.
 
 import { supabase } from "@/integrations/supabase/client";
+import { HISTORY_EVENT, LIBRARY_KEY } from "@/lib/workout-history";
+import { acknowledgeLibrary, hasPendingLibrary, LIBRARY_PENDING_KEY, markLibraryPending } from "@/lib/library-sync";
 
 const PREFIXES = ["fitfusion-", "fitfusion."] as const;
 // SettingsProvider owns these keys; the legacy mirror must never hydrate them.
 const PROVIDER_KEYS = new Set(["sound-enabled", "sound-volume", "sound-pack", "haptic-enabled", "haptic-feedback", "export-format", "export-anonymized", "export-categories", "font-size", "language", "auto-sync", "cloud-backup", "notifications", "code-editor-enabled", "subscription-plan", "payment-method", "developer-options", "display-options", "unit-system", "compact-view", "show-calories", "show-heart-rate", "programming-languages", "theme"].map(key => `fitfusion-${key}`));
-export const isLegacyMirrorKey = (k: string) => PREFIXES.some((p) => k.startsWith(p)) && k !== "fitfusion-workout-history-v1" && !PROVIDER_KEYS.has(k) && !/(token|secret|password|recovery|pin|biometric|profile|custom-sounds|backup)/i.test(k);
+export const isLegacyMirrorKey = (k: string) => PREFIXES.some((p) => k.startsWith(p)) && k !== "fitfusion-workout-history-v1" && k !== LIBRARY_PENDING_KEY && !PROVIDER_KEYS.has(k) && !/(token|secret|password|recovery|pin|biometric|profile|custom-sounds|backup)/i.test(k);
 const matchesPrefix = isLegacyMirrorKey;
 const DEBOUNCE_MS = 900;
 
@@ -38,16 +40,15 @@ async function pushNow() {
   const kv = collectLocalKv();
   // A partial upsert can reset omitted columns to defaults. Update only this
   // mirror column; the SettingsProvider creates the account row separately.
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("user_settings")
-    .update({ local_kv: kv }).eq("user_id", uid);
+    .update({ local_kv: kv }).eq("user_id", uid).select("user_id");
+  if (!error && data?.length && currentUserId === uid) acknowledgeLibrary(uid, kv[LIBRARY_KEY]);
   if (error && navigator.onLine) {
     // one retry on transient failure
     setTimeout(() => {
       if (currentUserId !== uid) return;
-      supabase
-        .from("user_settings")
-        .update({ local_kv: kv }).eq("user_id", uid);
+      void pushNow();
     }, 2500);
   }
 }
@@ -74,6 +75,8 @@ async function hydrateFromCloud(uid: string, start = collectLocalKv()) {
   try {
     for (const [k, v] of Object.entries(kv)) {
       if (!matchesPrefix(k) || typeof v !== "string") continue;
+      // Preserve a saved-workout write across immediate reload, until its account upload is acknowledged.
+      if (k === LIBRARY_KEY && hasPendingLibrary(uid)) continue;
       // Preserve edits made while the account read was in flight.
       if (localStorage.getItem(k) !== (start[k] ?? null)) continue;
       if (localStorage.getItem(k) !== v) {
@@ -112,6 +115,13 @@ function installStorageProxy() {
     origRemove(key);
     if (matchesPrefix(key)) schedulePush();
   };
+
+  // Storage's native methods are not reliably replaceable in every browser.
+  // Workout history emits this explicit event after favorite/queue writes.
+  window.addEventListener(HISTORY_EVENT, () => {
+    markLibraryPending(currentUserId);
+    schedulePush();
+  });
 
   window.addEventListener("online", () => {
     if (currentUserId && hydrated) schedulePush();

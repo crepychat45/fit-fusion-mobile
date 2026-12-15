@@ -450,7 +450,7 @@ export function PrivacySecurityExtras({ userEmail }: { userEmail?: string }) {
           <Row icon={Radar} title="Incognito workouts" desc="Log sessions without posting to the community feed">
             <Switch aria-label="Incognito workouts" checked={prefs.incognitoWorkouts} onCheckedChange={(v) => set("incognitoWorkouts", v)} />
           </Row>
-          <Row icon={EyeOff} title="Hide preview in app switcher" desc="Cover the screenshot the OS keeps">
+          <Row icon={EyeOff} title="Hide preview in app switcher" desc="Best-effort cover when the app becomes hidden; OS screenshots are not guaranteed">
             <Switch aria-label="Hide preview in app switcher" checked={prefs.hideContentInSwitcher} onCheckedChange={(v) => set("hideContentInSwitcher", v)} />
           </Row>
         </CardContent>

@@ -15,8 +15,8 @@ import { MobileNav } from "@/components/mobile-nav";
 import { useToast } from "@/hooks/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Search, Filter, Zap, Clock, Target, TrendingUp, Calendar, Star,
-  PlayCircle, Heart, Share2, Award, Flame, Brain, Video, Sparkles, Dumbbell, ListPlus, X, Plus,
+  Search, Clock, Target, Calendar,
+  PlayCircle, Heart, Award, Brain, Video, Sparkles, Dumbbell, ListPlus, X, Plus,
 } from "lucide-react";
 import { getAllWorkouts } from "@/data/workouts";
 import { AIWorkoutVideos } from "@/components/workout/ai-workout-videos";
@@ -40,7 +40,6 @@ const Workouts = () => {
   const history = useWorkoutHistory();
   const favoriteWorkouts = history.favorites;
   const queue = history.queue;
-  const completedWorkouts = [...history.completedIds];
   const [equipment, setEquipment] = useState("all");
   const [searchParams] = useSearchParams();
   const [maxDuration, setMaxDuration] = useState<number | null>(null);
@@ -135,7 +134,7 @@ const Workouts = () => {
                   <Dumbbell className="h-6 w-6" />
                   <h1 className="text-2xl font-bold">Workouts</h1>
                 </div>
-                <p className="text-primary-foreground/70 text-sm">AI-powered fitness routines</p>
+                <p className="text-primary-foreground/70 text-sm">Your library. Your next session.</p>
               </div>
               <div className="flex items-center gap-2">
                 <Button
