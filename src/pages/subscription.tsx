@@ -21,13 +21,20 @@ export default function SubscriptionPage() {
   const [selection, setSelection] = useState<{ id: PlanId; cycle: BillingCycle } | null>(null);
   const selected = plans.find(p => p.id === selection?.id);
   const current = plans.find(p => p.id === plan);
+  // The router's own position tells us if an earlier app screen exists; the
+  // browser's history length also counts pages outside the app, so it can't.
+  const goBack = () => {
+    if (tab === "checkout") { setTab("plans"); return; }
+    const index = (window.history.state as { idx?: number } | null)?.idx ?? 0;
+    if (index > 0) navigate(-1); else navigate("/", { replace: true });
+  };
   const select = (id: PlanId) => { setSelection({ id, cycle }); setTab("checkout"); };
 
   return <div className="min-h-screen bg-background pb-28 text-foreground">
     <header className="border-b border-border bg-muted/30">
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <div className="mb-7 flex items-center justify-between gap-4">
-          <Button variant="ghost" size="sm" onClick={() => window.history.length > 1 ? navigate(-1) : navigate("/")}><ArrowLeft className="mr-2 h-4 w-4" />Back</Button>
+          <Button variant="ghost" size="sm" onClick={goBack}><ArrowLeft className="mr-2 h-4 w-4" />Back</Button>
           <Badge variant="outline"><ShieldCheck className="mr-2 h-3 w-3" />Verified membership</Badge>
         </div>
         <div className="flex flex-wrap items-end justify-between gap-6">

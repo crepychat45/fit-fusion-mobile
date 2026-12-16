@@ -92,6 +92,7 @@ const DataHyperExtras = lazy(() => import("./settings-hyper-extras").then(m => (
 const DeveloperHyperExtras = lazy(() => import("./settings-hyper-extras").then(m => ({ default: m.DeveloperHyperExtras })));
 import { ConfirmDialog } from "./confirm-dialog";
 const VersionControlPanel = lazy(() => import("./version-control-panel").then(m => ({ default: m.VersionControlPanel })));
+const DesignStylePanel = lazy(() => import("./design-style-panel").then(m => ({ default: m.DesignStylePanel })));
 const AppearancePanel = lazy(() => import("./appearance-panel").then(m => ({ default: m.AppearancePanel })));
 const NotificationPreferences = lazy(() => import("./notification-preferences").then(m => ({ default: m.NotificationPreferences })));
 const DataBackupPanel = lazy(() => import("./data-backup-panel").then(m => ({ default: m.DataBackupPanel })));
@@ -430,6 +431,7 @@ export function SettingsContainer() {
 
             <TabsContent value="display" className="mt-0">
               <div className="space-y-6">
+                <L><DesignStylePanel /></L>
                 <L><AppearancePanel /></L>
                 <L><DisplaySettings /></L>
                 <L><DisplayExtras /></L>

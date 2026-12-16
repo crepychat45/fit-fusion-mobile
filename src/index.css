@@ -1438,3 +1438,103 @@ html.ff-reduce-motion .tilt-card, html.ff-reduce-motion .tilt-card:active { tran
   .glass-section { border-top: 1px solid hsl(var(--border) / 0.55); border-bottom: 1px solid hsl(var(--border) / 0.55); }
   .text-energy { color: hsl(var(--energy)); }
 }
+
+/* Optional design styles (Settings → Appearance). Each one swaps the shared
+   colour tokens, so every page, tab and dialog follows the choice at once. */
+html[data-design="liquid"] {
+  --background: 200 45% 96%; --foreground: 208 35% 13%;
+  --card: 200 60% 99%; --card-foreground: 208 35% 13%; --popover: 200 60% 99%; --popover-foreground: 208 35% 13%;
+  --muted: 200 30% 90%; --muted-foreground: 208 16% 38%; --border: 200 30% 82%; --input: 200 30% 82%;
+  --primary: 199 89% 34% !important; --primary-foreground: 0 0% 100%; --primary-glow: 187 85% 55%; --primary-dark: 203 90% 27%;
+  --ring: 199 89% 34% !important; --sidebar-primary: 199 89% 34% !important; --sidebar-ring: 199 89% 34%;
+  --design-wash-a: 190 90% 60%; --design-wash-b: 215 90% 66%;
+}
+html.dark[data-design="liquid"] {
+  --background: 205 40% 7%; --foreground: 195 30% 95%;
+  --card: 205 34% 11%; --card-foreground: 195 30% 95%; --popover: 205 34% 11%; --popover-foreground: 195 30% 95%;
+  --muted: 205 26% 17%; --muted-foreground: 200 16% 68%; --border: 203 26% 24%; --input: 203 26% 24%;
+  --primary: 192 90% 60% !important; --primary-foreground: 205 50% 9%; --primary-glow: 180 85% 62%; --primary-dark: 197 85% 48%;
+  --ring: 192 90% 60% !important; --sidebar-primary: 192 90% 60% !important; --sidebar-ring: 192 90% 60%;
+}
+html[data-design="forest"] {
+  --background: 138 24% 95%; --foreground: 150 28% 11%;
+  --card: 120 30% 99%; --card-foreground: 150 28% 11%; --popover: 120 30% 99%; --popover-foreground: 150 28% 11%;
+  --muted: 138 18% 88%; --muted-foreground: 150 12% 34%; --border: 140 18% 80%; --input: 140 18% 80%;
+  --primary: 152 62% 26% !important; --primary-foreground: 0 0% 100%; --primary-glow: 140 50% 50%; --primary-dark: 155 66% 19%;
+  --ring: 152 62% 26% !important; --sidebar-primary: 152 62% 26% !important; --sidebar-ring: 152 62% 26%;
+  --design-wash-a: 140 55% 48%; --design-wash-b: 80 55% 55%;
+}
+html.dark[data-design="forest"] {
+  --background: 152 26% 6%; --foreground: 120 18% 94%;
+  --card: 152 22% 10%; --card-foreground: 120 18% 94%; --popover: 152 22% 10%; --popover-foreground: 120 18% 94%;
+  --muted: 150 16% 16%; --muted-foreground: 140 10% 66%; --border: 150 16% 23%; --input: 150 16% 23%;
+  --primary: 146 58% 56% !important; --primary-foreground: 152 40% 8%; --primary-glow: 100 55% 60%; --primary-dark: 150 55% 42%;
+  --ring: 146 58% 56% !important; --sidebar-primary: 146 58% 56% !important; --sidebar-ring: 146 58% 56%;
+}
+html[data-design="premium"] {
+  --background: 252 34% 97%; --foreground: 250 30% 13%;
+  --card: 0 0% 100%; --card-foreground: 250 30% 13%; --popover: 0 0% 100%; --popover-foreground: 250 30% 13%;
+  --muted: 250 24% 92%; --muted-foreground: 250 12% 40%; --border: 250 24% 85%; --input: 250 24% 85%;
+  --primary: 256 72% 50% !important; --primary-foreground: 0 0% 100%; --primary-glow: 280 85% 70%; --primary-dark: 258 70% 40%;
+  --ring: 256 72% 50% !important; --sidebar-primary: 256 72% 50% !important; --sidebar-ring: 256 72% 50%;
+  --design-wash-a: 265 90% 68%; --design-wash-b: 320 85% 68%;
+  --card-edge: inset 0 1px 0 hsl(0 0% 100% / 0.9), inset 0 0 0 1px hsl(var(--primary) / 0.06);
+}
+html.dark[data-design="premium"] {
+  --background: 252 28% 7%; --foreground: 250 30% 96%;
+  --card: 252 24% 11%; --card-foreground: 250 30% 96%; --popover: 252 24% 11%; --popover-foreground: 250 30% 96%;
+  --muted: 252 20% 18%; --muted-foreground: 250 14% 70%; --border: 252 20% 26%; --input: 252 20% 26%;
+  --primary: 260 92% 76% !important; --primary-foreground: 252 45% 10%; --primary-glow: 290 90% 76%; --primary-dark: 258 80% 64%;
+  --ring: 260 92% 76% !important; --sidebar-primary: 260 92% 76% !important; --sidebar-ring: 260 92% 76%;
+  --card-edge: inset 0 1px 0 hsl(var(--foreground) / 0.14), inset 0 0 0 1px hsl(var(--primary) / 0.08);
+}
+html[data-design="velvet"] {
+  --background: 350 36% 97%; --foreground: 345 32% 12%;
+  --card: 0 0% 100%; --card-foreground: 345 32% 12%; --popover: 0 0% 100%; --popover-foreground: 345 32% 12%;
+  --muted: 350 24% 92%; --muted-foreground: 345 12% 38%; --border: 350 24% 85%; --input: 350 24% 85%;
+  --primary: 348 78% 38% !important; --primary-foreground: 0 0% 100%; --primary-glow: 355 85% 62%; --primary-dark: 346 80% 29%;
+  --ring: 348 78% 38% !important; --sidebar-primary: 348 78% 38% !important; --sidebar-ring: 348 78% 38%;
+  --design-wash-a: 350 85% 58%; --design-wash-b: 15 85% 60%;
+}
+html.dark[data-design="velvet"] {
+  --background: 345 30% 6%; --foreground: 350 30% 95%;
+  --card: 345 26% 10%; --card-foreground: 350 30% 95%; --popover: 345 26% 10%; --popover-foreground: 350 30% 95%;
+  --muted: 345 20% 16%; --muted-foreground: 348 12% 68%; --border: 345 20% 24%; --input: 345 20% 24%;
+  --primary: 350 88% 68% !important; --primary-foreground: 345 45% 9%; --primary-glow: 10 90% 68%; --primary-dark: 348 75% 54%;
+  --ring: 350 88% 68% !important; --sidebar-primary: 350 88% 68% !important; --sidebar-ring: 350 88% 68%;
+}
+
+/* Glass designs: a colour wash sits behind every page and cards let it through. */
+html[data-design]:not([data-design="standard"]) { background-color: hsl(var(--background)); }
+html[data-design]:not([data-design="standard"]) body { background-color: transparent; }
+html[data-design]:not([data-design="standard"]) body::before {
+  content: ""; position: fixed; inset: -20%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(42% 36% at 18% 12%, hsl(var(--design-wash-a) / 0.26), transparent 70%),
+    radial-gradient(46% 40% at 86% 30%, hsl(var(--design-wash-b) / 0.2), transparent 70%),
+    radial-gradient(50% 40% at 40% 92%, hsl(var(--design-wash-a) / 0.18), transparent 70%);
+}
+html.dark[data-design]:not([data-design="standard"]) body::before { opacity: 0.7; }
+html[data-design]:not([data-design="standard"])[data-ambient="on"] body::before { animation: design-wash-drift 26s ease-in-out infinite alternate; }
+html[data-design]:not([data-design="standard"]) .min-h-screen.bg-background { background-color: transparent; }
+html[data-design]:not([data-design="standard"]) .card-premium {
+  background-color: hsl(var(--card) / 0.62);
+  border-color: hsl(var(--foreground) / 0.1);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+}
+html[data-glass-blur="off"] .card-premium { -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-design]:not([data-design="standard"])[data-glass-blur="off"] .card-premium { background-color: hsl(var(--card) / 0.92); }
+@keyframes design-wash-drift {
+  from { transform: translate3d(-3%, -2%, 0) scale(1); }
+  to { transform: translate3d(3%, 3%, 0) scale(1.08); }
+}
+html.ff-reduce-motion body::before { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { html[data-design] body::before { animation: none !important; } }
+
+/* Preview chips in the design picker show each style's own colours. */
+.design-swatch { background: linear-gradient(135deg, hsl(221 83% 53%), hsl(160 70% 45%)); }
+.design-swatch[data-design-swatch="liquid"] { background: linear-gradient(135deg, hsl(190 90% 60%), hsl(203 90% 32%)); }
+.design-swatch[data-design-swatch="forest"] { background: linear-gradient(135deg, hsl(100 50% 55%), hsl(155 66% 20%)); }
+.design-swatch[data-design-swatch="premium"] { background: linear-gradient(135deg, hsl(300 85% 72%), hsl(256 72% 46%)); }
+.design-swatch[data-design-swatch="velvet"] { background: linear-gradient(135deg, hsl(10 90% 62%), hsl(346 80% 28%)); }

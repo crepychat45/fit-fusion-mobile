@@ -1,0 +1,72 @@
+import { Check, Layers, Sparkles, Waves, Zap } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { cn } from "@/lib/utils";
+import { useDesignPrefs } from "@/hooks/use-design-prefs";
+import { DESIGN_STYLES } from "@/lib/design-style";
+
+export function DesignStylePanel() {
+  const { prefs, update } = useDesignPrefs();
+  const glass = prefs.style !== "standard";
+
+  return (
+    <Card id="design-style">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2"><Layers className="h-5 w-5 text-primary" />Design style</CardTitle>
+        <CardDescription>Pick a look. It changes every page straight away, works in light and dark mode, and is saved to your account.</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-5">
+        <div role="radiogroup" aria-label="Design style" className="grid gap-3 sm:grid-cols-2">
+          {DESIGN_STYLES.map(style => {
+            const selected = prefs.style === style.id;
+            return (
+              <button
+                key={style.id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                onClick={() => update({ style: style.id })}
+                className={cn(
+                  "flex min-h-[72px] items-center gap-3 rounded-lg border p-3 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring",
+                  selected ? "border-primary bg-primary/10" : "border-border bg-background/40 hover:bg-muted/50",
+                )}
+              >
+                <span data-design-swatch={style.id} aria-hidden className="design-swatch h-11 w-11 shrink-0 rounded-md border border-border" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-medium">{style.name}</span>
+                  <span className="block text-xs text-muted-foreground">{style.description}</span>
+                </span>
+                {selected && <Check className="h-4 w-4 shrink-0 text-primary" aria-hidden />}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-4 rounded-lg border border-border p-3">
+            <div>
+              <Label htmlFor="design-animations" className="flex items-center gap-2"><Zap className="h-4 w-4" />Animation effects</Label>
+              <p className="mt-1 text-xs text-muted-foreground">Card, page and button motion. Turn off for a still interface.</p>
+            </div>
+            <Switch id="design-animations" checked={prefs.animations} onCheckedChange={animations => update({ animations })} />
+          </div>
+          <div className="flex items-center justify-between gap-4 rounded-lg border border-border p-3">
+            <div>
+              <Label htmlFor="design-ambient" className="flex items-center gap-2"><Waves className="h-4 w-4" />Moving background glow</Label>
+              <p className="mt-1 text-xs text-muted-foreground">{glass ? "A slow colour wash behind pages. Needs Animation effects on to move." : "Available with a glass design."}</p>
+            </div>
+            <Switch id="design-ambient" checked={prefs.ambient} disabled={!glass} onCheckedChange={ambient => update({ ambient })} />
+          </div>
+          <div className="flex items-center justify-between gap-4 rounded-lg border border-border p-3">
+            <div>
+              <Label htmlFor="design-blur" className="flex items-center gap-2"><Sparkles className="h-4 w-4" />Frosted glass blur</Label>
+              <p className="mt-1 text-xs text-muted-foreground">Blurs what is behind cards. Turn off if scrolling feels slow on your phone.</p>
+            </div>
+            <Switch id="design-blur" checked={prefs.blur} onCheckedChange={blur => update({ blur })} />
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

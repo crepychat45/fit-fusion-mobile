@@ -9,7 +9,11 @@ import { installGlobalErrorHandler } from "@/utils/global-error-handler";
 
 import { installConsoleBuffer } from "@/utils/console-buffer";
 
+import { applyDesignPrefs, readDesignPrefs } from "@/lib/design-style";
+
 installConsoleBuffer();
+// Apply the saved look before the first screen draws, so it never flashes.
+try { applyDesignPrefs(readDesignPrefs()); } catch { /* storage blocked: default look */ }
 installGlobalErrorHandler();
 
 /**
