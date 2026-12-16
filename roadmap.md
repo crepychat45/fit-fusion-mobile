@@ -3,9 +3,11 @@
 - [x] Workouts cards with recorded completion count/latest date, repeat action, not-yet-done/short-session filters and clear filters
 - [x] Profile recorded-session stats, earned achievements, XP and transparent session-target training score
 - [x] One root privacy cover/masking consumer; remove page-only conflicting effects
+- [x] Remove fabricated workout recovery/sleep readings; show recorded training rhythm instead
+- [x] Preserve pending favorite/queue writes across immediate reload with account-specific acknowledgement
 - [x] Pro repeat-workout comparison and Elite recorded-exercise coverage, unchanged prices and verified membership only
-- [ ] Signed-in mobile/desktop, card controls, profile tabs and privacy persistence verification
-- [ ] Regression tests and current preview error check
+- [x] Signed-in 360/648/1280px checks on Home, Workouts, Progress, Profile, Chat, Settings and Premium; eight Profile tabs, actual desktop tilt and reduced-motion mode verified without overflow/page errors
+- [x] 115 regression tests passed; current preview build OK; favorite → immediate reload, player completion → repeat card/Profile achievement, privacy navigation/reload verified and test session removed
 - [ ] Comprehensive all-page fake-control/bug audit (not finished in this design milestone)
 - [ ] Physical smartwatch/native screenshot/push verification (blocked: supported devices unavailable)
 - [ ] Paid member-tool end-to-end verification (blocked: no verified paid test account; do not simulate membership)

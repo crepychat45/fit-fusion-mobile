@@ -45,7 +45,7 @@ export const WorkoutCard = memo(function WorkoutCard({ workout, index, favorite,
             <Icon className="h-5 w-5" />
           </div>
           <div className="min-w-0 flex-1">
-            <h3 className="truncate text-base font-semibold leading-tight text-foreground">{workout.title}</h3>
+            <h3 className="line-clamp-2 break-words text-base font-semibold leading-tight text-foreground">{workout.title}</h3>
             <p className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">{workout.description}</p>
           </div>
           <Button variant="ghost" size="icon" className="-mr-1 -mt-1 h-9 w-9 shrink-0 rounded-full" aria-pressed={favorite}

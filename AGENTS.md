@@ -39,3 +39,5 @@
 - Compute Profile XP, achievements and training score through profile-progress from account-owned workout history; label the score as a session-target measure, never a health assessment.
 - Use semantic crystal surface tokens and the shared TiltCard for lightweight card feedback; cancel queued animation frames on unmount and disable transforms for reduced motion.
 - Compute member repeat comparisons and exercise coverage from recorded completed sessions with verified tier visibility; duration changes are descriptive, not proof of improved fitness.
+
+- Preserve unacknowledged workout-library writes with account-specific local pending metadata excluded from the cloud mirror; consume explicit history events because native Storage method replacement is unreliable, preventing stale hydration from erasing favorites after reload.

@@ -128,7 +128,7 @@ const Workouts = () => {
           <div className="absolute inset-0 premium-hero-bg" />
           <div className="absolute inset-0 bg-gradient-to-t from-background/20 to-transparent" />
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="relative pt-12 pb-8 px-4 text-primary-foreground">
-            <div className="flex items-center justify-between mb-5">
+            <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
               <div>
                 <div className="flex items-center gap-2 mb-1">
                   <Dumbbell className="h-6 w-6" />
@@ -136,7 +136,7 @@ const Workouts = () => {
                 </div>
                 <p className="text-primary-foreground/70 text-sm">Your library. Your next session.</p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Button
                   size="sm"
                   onClick={() => navigate("/schedule")}
@@ -271,7 +271,7 @@ const Workouts = () => {
 
           {/* Tabs */}
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="grid grid-cols-6 mb-5 bg-muted/40 backdrop-blur-sm rounded-xl h-10">
+            <TabsList className="grid grid-cols-3 sm:grid-cols-6 mb-5 bg-muted/40 backdrop-blur-sm rounded-xl h-auto min-h-10 gap-1 p-1">
               <TabsTrigger value="all" className="text-xs rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><Target className="h-3.5 w-3.5 mr-1" />All</TabsTrigger>
               <TabsTrigger value="builder" className="text-xs rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><Sparkles className="h-3.5 w-3.5 mr-1" />Build</TabsTrigger>
               <TabsTrigger value="videos" className="text-xs rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><Video className="h-3.5 w-3.5 mr-1" />Videos</TabsTrigger>
