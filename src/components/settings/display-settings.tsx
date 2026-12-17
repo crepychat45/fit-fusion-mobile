@@ -1,3 +1,4 @@
+import { useDesignPrefs } from "@/hooks/use-design-prefs";
 import React, { useState, useEffect } from "react";
 import {
   Card,
@@ -34,6 +35,7 @@ import { useSettings } from "@/contexts/safe-settings-context";
 
 export function DisplaySettings() {
   const { toast } = useToast();
+  const { prefs: design, update: updateDesign } = useDesignPrefs();
   const { theme, setTheme } = useTheme();
   const {
     fontSize,
@@ -286,10 +288,8 @@ export function DisplaySettings() {
             </div>
             <Switch
               id="animations"
-              checked={displayOptions.animations}
-              onCheckedChange={(checked) =>
-                handleDisplayOptionToggle("animations", checked)
-              }
+              checked={design.animations}
+              onCheckedChange={(checked) => updateDesign({ animations: checked })}
             />
           </div>
 

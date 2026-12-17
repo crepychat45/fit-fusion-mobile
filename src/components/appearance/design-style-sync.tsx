@@ -1,6 +1,10 @@
-import { useEffect, useRef } from "react";
+import { createContext, useContext, useEffect, useRef, type ReactNode } from "react";
+import type { CloudGroupState } from "@/hooks/use-cloud-settings-group";
 import { useCloudSettingsGroup } from "@/hooks/use-cloud-settings-group";
 import { DEFAULT_DESIGN_PREFS, DESIGN_EVENT, applyDesignPrefs, readDesignPrefs, sameDesignPrefs, sanitizeDesignPrefs, writeDesignPrefs } from "@/lib/design-style";
+
+const DesignSyncContext = createContext<{ sync: CloudGroupState; retry: () => void }>({ sync: "loading", retry: () => {} });
+export const useDesignSync = () => useContext(DesignSyncContext);
 
 const CLOUD_DEFAULTS = {
   designStyle: DEFAULT_DESIGN_PREFS.style as string,
@@ -14,8 +18,8 @@ const toCloud = (prefs = readDesignPrefs()) => ({ designStyle: prefs.style as st
  * Mounted once at the app root. Applies the chosen look to the page and keeps
  * it in step with the signed-in account so other devices change live.
  */
-export function DesignStyleSync() {
-  const { value, update, signedIn, sync } = useCloudSettingsGroup("account_settings", CLOUD_DEFAULTS);
+export function DesignStyleSync({ children }: { children: ReactNode }) {
+  const { value, update, signedIn, sync, retry } = useCloudSettingsGroup("account_settings", CLOUD_DEFAULTS);
   const dirty = useRef(false);
   const live = useRef({ update, signedIn });
   live.current = { update, signedIn };
@@ -42,5 +46,5 @@ export function DesignStyleSync() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signedIn, sync, value.designStyle, value.designAnimations, value.designAmbient, value.designBlur]);
 
-  return null;
+  return <DesignSyncContext.Provider value={{ sync, retry: () => void retry() }}>{children}</DesignSyncContext.Provider>;
 }

@@ -176,3 +176,9 @@ AI personalized reports/quotas; set/weight logging and advanced training structu
 - [x] Dialer SOS countdown cancellable
 - [x] FCM phone push: native token registration + send-push via Firebase (needs real phone test)
 - [ ] Admin Panel: scanned, no fake data found — waiting on specific issues from user
+
+## Optional glass design request (December 16)
+- [x] Fix Premium Back from checkout, in-app navigation and direct entry
+- [x] Four optional global glass styles with animation, glow and blur controls
+- [x] Single account-synced design consumer and unified older motion switches
+- [ ] Verify navigation, immediate changes, reload and second-device sync

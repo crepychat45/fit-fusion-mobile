@@ -1,3 +1,5 @@
+import { useDesignSync } from "@/components/appearance/design-style-sync";
+import { Button } from "@/components/ui/button";
 import { Check, Layers, Sparkles, Waves, Zap } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -8,6 +10,7 @@ import { DESIGN_STYLES } from "@/lib/design-style";
 
 export function DesignStylePanel() {
   const { prefs, update } = useDesignPrefs();
+  const { sync, retry } = useDesignSync();
   const glass = prefs.style !== "standard";
 
   return (
@@ -17,6 +20,10 @@ export function DesignStylePanel() {
         <CardDescription>Pick a look. It changes every page straight away, works in light and dark mode, and is saved to your account.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
+        <div role="status" aria-label="Design sync status" className="text-xs text-muted-foreground">
+          {sync === "saved" ? "Saved to your account · other devices update live" : sync === "saving" ? "Saving to your account…" : sync === "loading" ? "Loading your account design…" : sync === "signed-out" ? "Saved on this device · sign in to sync" : "Applied on this device. Account sync failed."}
+          {sync === "error" && <Button variant="ghost" size="sm" onClick={retry}>Retry design sync</Button>}
+        </div>
         <div role="radiogroup" aria-label="Design style" className="grid gap-3 sm:grid-cols-2">
           {DESIGN_STYLES.map(style => {
             const selected = prefs.style === style.id;
@@ -25,6 +32,7 @@ export function DesignStylePanel() {
                 key={style.id}
                 type="button"
                 role="radio"
+                aria-label={style.name}
                 aria-checked={selected}
                 onClick={() => update({ style: style.id })}
                 className={cn(

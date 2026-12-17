@@ -234,13 +234,14 @@ const App: React.FC = () => (
   <ErrorBoundary>
     <AppWrapper>
       <RemoteConfigProvider>
-        <DesignStyleSync />
+        <DesignStyleSync>
         <PrivacyShield />
         <AppLockGate>
           <MaintenanceGate>
             <AppContent />
           </MaintenanceGate>
         </AppLockGate>
+        </DesignStyleSync>
       </RemoteConfigProvider>
     </AppWrapper>
   </ErrorBoundary>

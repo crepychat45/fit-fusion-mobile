@@ -41,6 +41,13 @@ const SETTINGS_INDEX: SettingsSearchResult[] = [
 
   // Display Settings
   {
+    id: "display-design",
+    title: "Design style",
+    description: "Liquid Glass, Forest Glass, Premium Liquid Glass, Red Velvet Glass and animation effects",
+    category: "Display",
+    keywords: ["liquid", "forest", "premium", "velvet", "glass", "design", "animation", "blur"],
+  },
+  {
     id: "display-theme",
     title: "Theme",
     description: "Choose between light and dark theme",

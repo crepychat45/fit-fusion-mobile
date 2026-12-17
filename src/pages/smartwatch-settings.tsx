@@ -444,14 +444,8 @@ const SmartwatchSettings: React.FC = () => {
                 e.preventDefault();
                 e.stopPropagation();
                 try {
-                  if (window.history.length > 1) {
+                  if (((window.history.state as { idx?: number } | null)?.idx ?? 0) > 0) {
                     navigate(-1);
-                    // Fallback if history state was replaced (SPA guard)
-                    window.setTimeout(() => {
-                      if (window.location.pathname.includes("smartwatch-settings")) {
-                        navigate("/", { replace: true });
-                      }
-                    }, 200);
                   } else {
                     navigate("/", { replace: true });
                   }

@@ -1,3 +1,4 @@
+import { useDesignPrefs } from "@/hooks/use-design-prefs";
 import { safeJsonParse } from "@/lib/safe-storage";
 import React, { useEffect, useState } from "react";
 import {
@@ -49,12 +50,9 @@ function applyTheme(theme: Theme) {
   persistTheme(theme === "high-contrast" ? "dark" : theme);
 }
 
-function applyReduceMotion(on: boolean) {
-  document.documentElement.dataset.reduceMotion = on ? "true" : "false";
-}
-
 export function AppearancePanel() {
   const { toast } = useToast();
+  const { prefs: design, update: updateDesign } = useDesignPrefs();
   const [prefs, setPrefs] = useState<Prefs>(() => ({ ...load(), theme: getStoredTheme() as Theme }));
 
   // Mount/update effect never changes the theme — it only mirrors accent,
@@ -62,7 +60,6 @@ export function AppearancePanel() {
   useEffect(() => {
     applyAccent(prefs.accent);
     applyFontSize(prefs.fontSize);
-    applyReduceMotion(prefs.reduceMotion);
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
     } catch { /* ignore */ }
@@ -153,8 +150,8 @@ export function AppearancePanel() {
             </p>
           </div>
           <Switch
-            checked={prefs.reduceMotion}
-            onCheckedChange={(v) => update("reduceMotion", v)}
+            checked={!design.animations}
+            onCheckedChange={(v) => updateDesign({ animations: !v })}
           />
         </div>
 
@@ -163,6 +160,8 @@ export function AppearancePanel() {
           className="rounded-xl"
           onClick={() => {
             const defaults = { theme: "system" as Theme, accent: "#2563EB", fontSize: 16, reduceMotion: false };
+            applyTheme(defaults.theme);
+            updateDesign({ animations: true });
             setPrefs(defaults);
             toast({ title: "Appearance reset" });
           }}

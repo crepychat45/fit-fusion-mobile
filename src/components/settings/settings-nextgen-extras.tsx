@@ -1,3 +1,4 @@
+import { useDesignPrefs } from "@/hooks/use-design-prefs";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -391,16 +392,15 @@ export function AccountNextExtras() {
 /* ------------------------------------------------------------------ */
 
 export function DisplayNextExtras() {
-  const [reduceMotion, setReduceMotion] = usePref<boolean>("fitfusion-reduce-motion", false);
+  const { prefs: design, update: updateDesign } = useDesignPrefs();
+  const reduceMotion = !design.animations;
+  const setReduceMotion = (on: boolean) => updateDesign({ animations: !on });
   const [density, setDensity] = usePref<string>("fitfusion-density", "comfortable");
   const [font, setFont] = usePref<string>("fitfusion-font-family", "");
 
   useEffect(() => {
     document.documentElement.dataset.density = density;
   }, [density]);
-  useEffect(() => {
-    document.documentElement.classList.toggle("ff-reduce-motion", reduceMotion);
-  }, [reduceMotion]);
   useEffect(() => {
     if (font) document.documentElement.style.setProperty("--font-family", font);
   }, [font]);

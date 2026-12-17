@@ -18,6 +18,9 @@ export function useCloudSettingsGroup<T extends Record<string, unknown>>(categor
   const saving = useRef(false);
   const retryRef = useRef<() => Promise<void>>(async () => {});
   const mounted = useRef(false);
+  const loadRef = useRef<(uid: string | null) => Promise<void>>(async () => {});
+  const readyRef = useRef(false);
+  readyRef.current = ready;
 
   useEffect(() => {
     mounted.current = true;
@@ -59,6 +62,7 @@ export function useCloudSettingsGroup<T extends Record<string, unknown>>(categor
           if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") setSync("error");
         });
     };
+    loadRef.current = load;
     void supabase.auth.getSession().then(({ data }) => load(data.session?.user.id ?? null));
     const { data: auth } = supabase.auth.onAuthStateChange((event, session) => {
       if (event !== "TOKEN_REFRESHED" && (session?.user.id ?? null) !== uidRef.current) void Promise.resolve().then(() => load(session?.user.id ?? null));
@@ -75,6 +79,8 @@ export function useCloudSettingsGroup<T extends Record<string, unknown>>(categor
   const retry = async () => {
     const uid = uidRef.current;
     if (!uid || saving.current || !mounted.current) return;
+    // A failed initial read has no pending writes to drain: fetch it again.
+    if (!readyRef.current) { await loadRef.current(uid); return; }
     saving.current = true;
     while (mounted.current && uidRef.current === uid && Object.keys(pending.current).length) {
       const patch = pending.current;

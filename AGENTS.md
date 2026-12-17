@@ -41,3 +41,5 @@
 - Compute member repeat comparisons and exercise coverage from recorded completed sessions with verified tier visibility; duration changes are descriptive, not proof of improved fitness.
 
 - Preserve unacknowledged workout-library writes with account-specific local pending metadata excluded from the cloud mirror; consume explicit history events because native Storage method replacement is unreliable, preventing stale hydration from erasing favorites after reload.
+
+- Apply optional design styles through the single root DesignStyleSync and design-style helpers, storing account fields under account_settings.live and excluding its device copy from the legacy mirror; this keeps all screens and motion switches in sync without competing writers.
