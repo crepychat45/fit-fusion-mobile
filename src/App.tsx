@@ -2,7 +2,7 @@ import React, { lazy, Suspense, useEffect, useState } from "react";
 import { Routes, Route, useLocation , Navigate} from "react-router-dom";
 import { AppWrapper } from "./components/app-wrapper";
 import { ProtectedRoute } from "./components/auth/protected-route";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ErrorBoundary } from "@/components/common/error-boundary";
 import { clearAppCaches, isRecoverableResourceError, markAppReady, recoverApp } from "@/utils/app-recovery";
 import { BootLoader } from "@/components/common/boot-loader";
@@ -10,6 +10,7 @@ import { prefetchAllRoutes } from "@/utils/route-prefetch";
 import { SEOManager } from "@/components/seo-manager";
 import { AppLockGate } from "@/components/security/app-lock-gate";
 import { PrivacyShield } from "@/components/security/privacy-shield";
+import { useDesignPrefs } from "@/hooks/use-design-prefs";
 import { DesignStyleSync } from "@/components/appearance/design-style-sync";
 import { NativeShell } from "@/components/native/native-shell";
 import { SuperAdminGuard } from "@/components/admin/super-admin-guard";
@@ -133,6 +134,9 @@ const P: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 
 const AppContent: React.FC = () => {
   const location = useLocation();
+  const { prefs: design } = useDesignPrefs();
+  const systemReducedMotion = useReducedMotion();
+  const animatePages = design.animations && !systemReducedMotion;
   const [assistantEnabled, setAssistantEnabled] = useState(false);
 
   useEffect(() => {
@@ -155,10 +159,10 @@ const AppContent: React.FC = () => {
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={location.pathname}
-          initial={{ opacity: 0 }}
+          initial={animatePages ? { opacity: 0 } : false}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.18, ease: "easeOut" }}
+          transition={{ duration: animatePages ? 0.18 : 0, ease: "easeOut" }}
         >
         <Routes location={location}>
           {/* Public */}

@@ -181,4 +181,5 @@ AI personalized reports/quotas; set/weight logging and advanced training structu
 - [x] Fix Premium Back from checkout, in-app navigation and direct entry
 - [x] Four optional global glass styles with animation, glow and blur controls
 - [x] Single account-synced design consumer and unified older motion switches
-- [ ] Verify navigation, immediate changes, reload and second-device sync
+- [x] Verify navigation, immediate changes, reload and second-device sync
+- [x] Fix the membership clock update loop that stalled Premium Back; regression tests added

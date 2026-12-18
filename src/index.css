@@ -1538,3 +1538,7 @@ html.ff-reduce-motion body::before { animation: none !important; }
 .design-swatch[data-design-swatch="forest"] { background: linear-gradient(135deg, hsl(100 50% 55%), hsl(155 66% 20%)); }
 .design-swatch[data-design-swatch="premium"] { background: linear-gradient(135deg, hsl(300 85% 72%), hsl(256 72% 46%)); }
 .design-swatch[data-design-swatch="velvet"] { background: linear-gradient(135deg, hsl(10 90% 62%), hsl(346 80% 28%)); }
+/* Glass cards can sit inside a coloured page header: use card text, not
+   the header's on-primary text, so recorded numbers remain readable. */
+html[data-design]:not([data-design="standard"]) .card-premium { color: hsl(var(--card-foreground)); }
+html[data-design]:not([data-design="standard"]) .card-premium [class*="text-primary-foreground"] { color: hsl(var(--card-foreground) / 0.8); }

@@ -66,7 +66,6 @@ export function useSubscription() {
   }, [userId, environment, client]);
   const subscription = !query.isError && userId && query.data?.user_id === userId ? query.data : null;
   useEffect(() => {
-    setNow(Date.now());
     const expiry = subscription ? Math.min(Date.parse(subscription.expires_at),
       subscription.status === "trialing" ? Date.parse(subscription.trial_expires_at ?? "") : Infinity,
       subscription.status === "past_due" ? Date.parse(subscription.grace_expires_at ?? "") : Infinity) : NaN;

@@ -1,6 +1,9 @@
 # FitFusion Changelog
 
 ## Unreleased — Premium design and recorded training tools
+- Optional Liquid, Forest, Premium Liquid and Red Velvet glass designs with account-synced global animation, glow and blur controls.
+- Premium Back returns from order review to plans, then the previous app screen; direct entry falls back to Home. Fixed a membership clock render loop that stalled navigation.
+- Account design sync can retry a failed initial read; older motion switches share the same setting.
 - Shared crystal surfaces, clearer typography, blue/green accents, lightweight card feedback and reduced-motion support.
 - Workouts: completion counts, latest recorded finish, repeat action, short-session and not-yet-done filters.
 - Profile: real account-session totals, earned achievements, XP and a transparent 30-day session-target score.
