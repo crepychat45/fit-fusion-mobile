@@ -5,8 +5,16 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { VideoPlayer } from "./video-player";
-import { Play, Pause, SkipForward, SkipBack, CheckCircle, Clock, Flame, Trophy, X } from "lucide-react";
+import { Play, Pause, SkipForward, SkipBack, CheckCircle, Clock, Flame, Trophy, X, Volume2, VolumeX, Timer, Plus } from "lucide-react";
 import { readJson, writeJson } from "@/lib/safe-storage";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import { useWorkoutPrefs } from "@/hooks/use-workout-prefs";
+import {
+  cueFor, exerciseAnnouncement, playCue, primeAudio, restAnnouncement, speak, speechSupported,
+  stopSpeaking, vibrationSupported, type TimerKind,
+} from "@/lib/voice-coach";
 
 interface Exercise {
   id: string;
@@ -45,6 +53,19 @@ interface Draft {
   completed: string[];
   accumulatedSec: number;
 }
+
+/** A countdown shown in the player: get ready, a timed hold, or a rest. */
+interface CoachTimer {
+  id: number;
+  kind: TimerKind;
+  endsAt: number;
+  total: number;
+  /** A rest that leads on to the next exercise when it ends. */
+  advance?: boolean;
+  /** The rest has finished and is waiting for the person to continue. */
+  over?: boolean;
+}
+const TIMER_LABEL: Record<TimerKind, string> = { ready: "Get ready", hold: "Hold", rest: "Rest" };
 
 const draftKey = (id: string) => `fitfusion-active-session-${id}`;
 const newId = () => (crypto?.randomUUID ? crypto.randomUUID() : `s-${Date.now()}-${Math.random().toString(36).slice(2)}`);
@@ -91,12 +112,71 @@ export function EnhancedWorkoutPlayer({ exercises, workoutName, workoutId = work
     return () => window.removeEventListener("beforeunload", warn);
   }, [completed.length]);
 
+  /* ----------------------------- voice coach ----------------------------- */
+  const { prefs, update: updatePrefs } = useWorkoutPrefs();
+  const prefsRef = useRef(prefs);
+  prefsRef.current = prefs;
+  const [timer, setTimer] = useState<CoachTimer | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  const timerSeq = useRef(0);
+  const lastCue = useRef("");
+  const startedRef = useRef(false);
+  const announcedRef = useRef(-1);
+
+  const say = (text: string, interrupt = true) => { if (prefsRef.current.voiceCues) speak(text, prefsRef.current, interrupt); };
+  const startTimer = (kind: TimerKind, seconds: number, advance = false) => {
+    const at = Date.now();
+    setNow(at);
+    setTimer({ id: ++timerSeq.current, kind, endsAt: at + seconds * 1000, total: seconds, advance });
+  };
+  const announceCurrent = (interrupt = false) => {
+    const ex = exercises[index];
+    if (!ex || announcedRef.current === index) return;
+    announcedRef.current = index;
+    say(exerciseAnnouncement(ex, index + 1, exercises.length), interrupt);
+  };
+
+  const timerRunning = !!timer && !timer.over;
+  useEffect(() => {
+    if (!timerRunning) return;
+    const t = window.setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(t);
+  }, [timerRunning]);
+  const secondsLeft = timer ? Math.max(0, Math.ceil((timer.endsAt - now) / 1000)) : 0;
+
+  // One cue per second of a countdown, then whatever the countdown leads to.
+  useEffect(() => {
+    if (!timer || timer.over) return;
+    const key = `${timer.id}-${secondsLeft}`;
+    if (lastCue.current === key) return;
+    lastCue.current = key;
+    const cue = cueFor(timer.kind, secondsLeft, timer.total, prefsRef.current.halfwayCue);
+    if (cue) playCue(cue, prefsRef.current);
+    if (secondsLeft > 0) return;
+    if (timer.kind === "ready") { setTimer(null); setPlaying(true); announceCurrent(); }
+    else if (timer.kind === "rest" && timer.advance) {
+      if (prefsRef.current.autoNext) { setTimer(null); setIndex((i) => Math.min(exercises.length - 1, i + 1)); }
+      else setTimer({ ...timer, over: true });
+    } else setTimer(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timer, secondsLeft]);
+
+  // Name each exercise as it comes up, once the session has been started.
+  useEffect(() => {
+    if (startedRef.current) announceCurrent();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index]);
+
+  useEffect(() => () => stopSpeaking(), []);
+
   const calories = exercises.filter((e) => completed.includes(e.id)).reduce((a, e) => a + (e.caloriesBurned ?? 0), 0);
 
   const finish = useCallback((done: string[]) => {
     if (finishedRef.current) return; // prevent double submission
     finishedRef.current = true;
     try { localStorage.removeItem(draftKey(workoutId)); } catch { /* noop */ }
+    setTimer(null);
+    playCue({ say: "Workout complete.", tone: "done", buzz: [120, 80, 240] }, prefsRef.current);
     onComplete?.({
       sessionId: meta.current.sessionId,
       startedAt: meta.current.startedAt,
@@ -126,18 +206,60 @@ export function EnhancedWorkoutPlayer({ exercises, workoutName, workoutId = work
     setCompleted(next);
     return next;
   };
+  const goTo = (i: number) => { setTimer(null); setIndex(i); };
   const handleNext = () => {
     const next = markComplete();
-    if (isLast) finish(next);
-    else setIndex((i) => i + 1);
+    if (isLast) { finish(next); return; }
+    if (prefs.restSeconds > 0) {
+      startTimer("rest", prefs.restSeconds, true);
+      say(restAnnouncement(prefs.restSeconds, exercises[index + 1]?.name));
+    } else goTo(index + 1);
   };
-  const handleSkip = () => { if (isLast) finish(completed); else setIndex((i) => i + 1); };
+  const handleSkip = () => { if (isLast) finish(completed); else goTo(index + 1); };
   const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+
+  const togglePlay = () => {
+    primeAudio();
+    if (timer?.kind === "ready") { setTimer(null); stopSpeaking(); return; }
+    if (isPlaying) { setPlaying(false); return; }
+    startedRef.current = true;
+    if (prefs.countdown > 0) {
+      startTimer("ready", prefs.countdown);
+      say("Get ready.");
+    } else {
+      setPlaying(true);
+      playCue({ tone: "go", buzz: [200] }, prefs);
+      announceCurrent(true);
+    }
+  };
+  const startHold = () => {
+    if (!current.duration) return;
+    primeAudio();
+    startedRef.current = true;
+    announcedRef.current = index;
+    if (!isPlaying) setPlaying(true);
+    startTimer("hold", current.duration);
+    say(`${current.duration} seconds. Go.`);
+  };
+  const startSetRest = () => {
+    primeAudio();
+    startTimer("rest", prefs.restSeconds, false);
+    say(restAnnouncement(prefs.restSeconds));
+  };
+  const addRest = () => setTimer((t) => (t && !t.over ? { ...t, endsAt: t.endsAt + 15000, total: t.total + 15 } : t));
+  const endTimerNow = () => {
+    stopSpeaking();
+    if (timer?.kind === "rest" && timer.advance) goTo(Math.min(exercises.length - 1, index + 1));
+    else setTimer(null);
+  };
 
   const exit = () => {
     setPlaying(false);
+    setTimer(null);
+    stopSpeaking();
     onExit?.();
   };
+  const canSpeak = speechSupported();
 
   return (
     <div className="min-h-screen bg-background">
@@ -147,9 +269,41 @@ export function EnhancedWorkoutPlayer({ exercises, workoutName, workoutId = work
             <h1 className="text-2xl font-bold">{workoutName}</h1>
             <p className="opacity-80 text-sm">Exercise {index + 1} of {exercises.length}</p>
           </div>
-          <Button variant="ghost" size="icon" onClick={exit} aria-label="Exit workout" className="text-primary-foreground hover:bg-primary-foreground/20">
-            <X className="h-6 w-6" />
-          </Button>
+          <div className="flex items-center gap-1">
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="ghost" size="icon" aria-label="Coach sound" className="text-primary-foreground hover:bg-primary-foreground/20">
+                  {prefs.voiceCues && canSpeak ? <Volume2 className="h-6 w-6" /> : <VolumeX className="h-6 w-6" />}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent align="end" className="w-72 space-y-3">
+                <p className="text-sm font-semibold">Coach sound</p>
+                <div className="flex items-center justify-between gap-3">
+                  <Label htmlFor="coach-voice" className="text-sm">Voice cues</Label>
+                  <Switch id="coach-voice" checked={prefs.voiceCues} disabled={!canSpeak} onCheckedChange={(v) => {
+                    updatePrefs({ voiceCues: v });
+                    if (v) speak("Voice cues on", prefs); else stopSpeaking();
+                  }} />
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <Label htmlFor="coach-beeps" className="text-sm">Countdown beeps</Label>
+                  <Switch id="coach-beeps" checked={prefs.cueBeeps} onCheckedChange={(v) => { primeAudio(); updatePrefs({ cueBeeps: v }); }} />
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <Label htmlFor="coach-buzz" className="text-sm">Vibration</Label>
+                  <Switch id="coach-buzz" checked={prefs.cueHaptics && vibrationSupported()} disabled={!vibrationSupported()} onCheckedChange={(v) => updatePrefs({ cueHaptics: v })} />
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {!canSpeak ? "This device has no speech voice, so cues use beeps only. " : ""}
+                  {!vibrationSupported() ? "Vibration is not available on this device. " : ""}
+                  More voice options are in Settings.
+                </p>
+              </PopoverContent>
+            </Popover>
+            <Button variant="ghost" size="icon" onClick={exit} aria-label="Exit workout" className="text-primary-foreground hover:bg-primary-foreground/20">
+              <X className="h-6 w-6" />
+            </Button>
+          </div>
         </div>
         <Progress value={progress} className="h-2 bg-primary-foreground/20" aria-label={`${completed.length} of ${exercises.length} exercises done`} />
         <div className="flex items-center justify-between mt-4 text-sm">
@@ -175,16 +329,41 @@ export function EnhancedWorkoutPlayer({ exercises, workoutName, workoutId = work
               {!!current.duration && <Stat v={`${current.duration}s`} l="Duration" />}
             </div>
             {(current.instructions || current.description) && <p className="text-muted-foreground">{current.instructions || current.description}</p>}
-            <div className="flex items-center justify-center gap-4">
-              <Button variant="outline" size="icon" aria-label="Previous exercise" onClick={() => setIndex((i) => Math.max(0, i - 1))} disabled={index === 0}><SkipBack className="h-5 w-5" /></Button>
-              <Button size="lg" aria-label={isPlaying ? "Pause" : "Start"} onClick={() => setPlaying(!isPlaying)} className="h-14 w-14 rounded-full">
-                {isPlaying ? <Pause className="h-6 w-6" /> : <Play className="h-6 w-6" />}
-              </Button>
-              <Button variant="outline" size="icon" aria-label="Skip exercise" onClick={handleSkip}><SkipForward className="h-5 w-5" /></Button>
-            </div>
-            <Button onClick={handleNext} className="w-full">
-              {isLast ? "Complete & finish workout" : "Done — next exercise"}
-            </Button>
+            {timer ? (
+              <div className="rounded-lg border bg-muted/60 p-4 text-center space-y-3" data-testid="coach-timer">
+                <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground" role="status">
+                  {timer.over ? "Rest finished" : TIMER_LABEL[timer.kind]}
+                  {timer.kind === "rest" && timer.advance && exercises[index + 1] ? ` · Next: ${exercises[index + 1].name}` : ""}
+                </p>
+                <div className="text-6xl font-bold tabular-nums text-foreground" data-testid="coach-seconds" aria-hidden="true">{fmt(secondsLeft)}</div>
+                <Progress value={timer.total ? ((timer.total - secondsLeft) / timer.total) * 100 : 100} className="h-2" aria-label={`${secondsLeft} seconds left`} />
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  {timer.kind === "rest" && !timer.over && <Button variant="outline" onClick={addRest}><Plus className="h-4 w-4 mr-1" />15s</Button>}
+                  <Button onClick={endTimerNow}>
+                    {timer.over ? "Start next exercise" : timer.kind === "rest" ? "Skip rest" : timer.kind === "hold" ? "Stop timer" : "Cancel"}
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className="flex items-center justify-center gap-4">
+                  <Button variant="outline" size="icon" aria-label="Previous exercise" onClick={() => goTo(Math.max(0, index - 1))} disabled={index === 0}><SkipBack className="h-5 w-5" /></Button>
+                  <Button size="lg" aria-label={isPlaying ? "Pause" : "Start"} onClick={togglePlay} className="h-14 w-14 rounded-full">
+                    {isPlaying ? <Pause className="h-6 w-6" /> : <Play className="h-6 w-6" />}
+                  </Button>
+                  <Button variant="outline" size="icon" aria-label="Skip exercise" onClick={handleSkip}><SkipForward className="h-5 w-5" /></Button>
+                </div>
+                {(!!current.duration || prefs.restSeconds > 0) && (
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {!!current.duration && <Button variant="outline" onClick={startHold}><Timer className="h-4 w-4 mr-2" />Start {current.duration}s timer</Button>}
+                    {prefs.restSeconds > 0 && <Button variant="outline" onClick={startSetRest}><Clock className="h-4 w-4 mr-2" />Rest {prefs.restSeconds}s between sets</Button>}
+                  </div>
+                )}
+                <Button onClick={handleNext} className="w-full">
+                  {isLast ? "Complete & finish workout" : "Done — next exercise"}
+                </Button>
+              </>
+            )}
           </CardContent>
         </Card>
 
@@ -194,7 +373,7 @@ export function EnhancedWorkoutPlayer({ exercises, workoutName, workoutId = work
             <ScrollArea className="h-48">
               <div className="space-y-2">
                 {exercises.map((ex, i) => (
-                  <button key={ex.id} type="button" onClick={() => setIndex(i)}
+                  <button key={ex.id} type="button" onClick={() => goTo(i)}
                     className={`w-full text-left p-3 rounded-lg transition-colors ${i === index ? "bg-primary text-primary-foreground" : "bg-muted hover:bg-muted/80"}`}>
                     <div className="flex items-center justify-between">
                       <div>

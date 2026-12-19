@@ -7,7 +7,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Slider } from "@/components/ui/slider";
 import { useToast } from "@/hooks/use-toast";
+import { useWorkoutPrefs } from "@/hooks/use-workout-prefs";
+import { buzz, listVoices, onVoicesChanged, playTone, primeAudio, speak, speechSupported, vibrationSupported } from "@/lib/voice-coach";
 import { supabase } from "@/integrations/supabase/client";
 import { useCloudSettingsGroup as useCloudGroup, type CloudGroupState as SyncState } from "@/hooks/use-cloud-settings-group";
 import { runSecurityChecks, type SecurityCheck } from "@/lib/security-checks";
@@ -206,38 +209,88 @@ export function NotificationLivePanel() {
 
 /* ---------------- Workout preferences ---------------- */
 export function WorkoutLivePanel() {
-  const g = useCloudGroup("account_settings", { restSeconds: 60, autoNext: true, voiceCues: false, countdown: 3, weightUnit: "kg" });
+  const { prefs, update, reset, retry, sync, remoteAt, accountReady } = useWorkoutPrefs();
+  const [voices, setVoices] = useState(() => listVoices());
+  useEffect(() => { setVoices(listVoices()); return onVoicesChanged(() => setVoices(listVoices())); }, []);
+  const canSpeak = speechSupported();
+  const canBuzz = vibrationSupported();
+  const test = () => {
+    primeAudio();
+    if (prefs.cueBeeps) playTone("go", prefs.voiceVolume);
+    if (prefs.cueHaptics) buzz([200]);
+    speak("Exercise 1 of 5. Squats. 3 sets of 15 reps.", prefs);
+  };
+  const off = !accountReady;
   return (
     <Card className="liquid-glass">
       <CardHeader className="flex-row items-center justify-between space-y-0">
-        <div><CardTitle className="flex items-center gap-2"><Dumbbell className="h-5 w-5" />Workout Preferences</CardTitle><CardDescription>Used by workout sessions on every device.</CardDescription></div>
-        <SyncBadge sync={g.sync} remoteAt={g.remoteAt} />
+        <div><CardTitle className="flex items-center gap-2"><Dumbbell className="h-5 w-5" />Workout & Voice Coach</CardTitle><CardDescription>Used by the workout player on every device you sign in to.</CardDescription></div>
+        <SyncBadge sync={sync} remoteAt={remoteAt} />
       </CardHeader>
       <CardContent className="divide-y divide-border/40">
-        <Row label="Default rest time" hint={`${g.value.restSeconds} seconds`}>
-          <Select value={String(g.value.restSeconds)} onValueChange={(v) => g.update({ restSeconds: Number(v) })}>
-            <SelectTrigger className="w-28"><SelectValue /></SelectTrigger>
-            <SelectContent>{[30, 45, 60, 90, 120, 180].map((n) => <SelectItem key={n} value={String(n)}>{n}s</SelectItem>)}</SelectContent>
+        <Row label="Rest after each exercise" hint={prefs.restSeconds ? `${prefs.restSeconds} seconds, with a countdown` : "No rest countdown"}>
+          <Select value={String(prefs.restSeconds)} disabled={off} onValueChange={(v) => update({ restSeconds: Number(v) })}>
+            <SelectTrigger className="w-28" aria-label="Rest after each exercise"><SelectValue /></SelectTrigger>
+            <SelectContent>{[0, 30, 45, 60, 90, 120, 180].map((n) => <SelectItem key={n} value={String(n)}>{n ? `${n}s` : "Off"}</SelectItem>)}</SelectContent>
           </Select>
         </Row>
-        <Row label="Start countdown">
-          <Select value={String(g.value.countdown)} onValueChange={(v) => g.update({ countdown: Number(v) })}>
-            <SelectTrigger className="w-28"><SelectValue /></SelectTrigger>
-            <SelectContent>{[0, 3, 5, 10].map((n) => <SelectItem key={n} value={String(n)}>{n}s</SelectItem>)}</SelectContent>
+        <Row label="Get-ready countdown" hint="Counts down before the session clock starts">
+          <Select value={String(prefs.countdown)} disabled={off} onValueChange={(v) => update({ countdown: Number(v) })}>
+            <SelectTrigger className="w-28" aria-label="Get-ready countdown"><SelectValue /></SelectTrigger>
+            <SelectContent>{[0, 3, 5, 10].map((n) => <SelectItem key={n} value={String(n)}>{n ? `${n}s` : "Off"}</SelectItem>)}</SelectContent>
           </Select>
+        </Row>
+        <Row label="Continue automatically after rest" hint="Off: wait for you to tap Start next exercise">
+          <Switch aria-label="Continue automatically after rest" checked={prefs.autoNext} disabled={off} onCheckedChange={(v) => update({ autoNext: v })} />
         </Row>
         <Row label="Weight unit">
-          <Select value={g.value.weightUnit} onValueChange={(v) => g.update({ weightUnit: v })}>
-            <SelectTrigger className="w-28"><SelectValue /></SelectTrigger>
+          <Select value={prefs.weightUnit} disabled={off} onValueChange={(v) => update({ weightUnit: v })}>
+            <SelectTrigger className="w-28" aria-label="Weight unit"><SelectValue /></SelectTrigger>
             <SelectContent><SelectItem value="kg">kg</SelectItem><SelectItem value="lb">lb</SelectItem></SelectContent>
           </Select>
         </Row>
-        <Row label="Auto-start next exercise"><Switch checked={g.value.autoNext} onCheckedChange={(v) => g.update({ autoNext: v })} /></Row>
-        <Row label="Voice cues" hint="Spoken exercise names and countdowns"><Switch checked={g.value.voiceCues} onCheckedChange={(v) => {
-          g.update({ voiceCues: v });
-          if (v && "speechSynthesis" in window) speechSynthesis.speak(new SpeechSynthesisUtterance("Voice cues on"));
-        }} /></Row>
-        <div className="pt-3"><Button variant="ghost" size="sm" onClick={g.reset}>Reset section</Button></div>
+        <Row label="Voice cues" hint={canSpeak ? "Speaks exercise names, sets, reps and countdowns" : "This device has no speech voice"}>
+          <Switch aria-label="Voice cues" checked={prefs.voiceCues} disabled={off || !canSpeak} onCheckedChange={(v) => {
+            update({ voiceCues: v });
+            if (v) speak("Voice cues on", prefs);
+          }} />
+        </Row>
+        {canSpeak && (
+          <Row label="Voice" hint="Voices installed on this device; others use their own default">
+            <Select value={voices.some((v) => v.uri === prefs.voiceUri) ? prefs.voiceUri : "default"} disabled={off || !voices.length} onValueChange={(v) => update({ voiceUri: v === "default" ? "" : v })}>
+              <SelectTrigger className="w-40" aria-label="Voice"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="default">Device default</SelectItem>
+                {voices.map((v) => <SelectItem key={v.uri} value={v.uri}>{v.name} ({v.lang})</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </Row>
+        )}
+        {canSpeak && (
+          <Row label="Speaking speed">
+            <Select value={String(prefs.voiceRate)} disabled={off} onValueChange={(v) => update({ voiceRate: Number(v) })}>
+              <SelectTrigger className="w-28" aria-label="Speaking speed"><SelectValue /></SelectTrigger>
+              <SelectContent>{[[0.8, "Slow"], [1, "Normal"], [1.2, "Fast"], [1.4, "Faster"]].map(([n, l]) => <SelectItem key={n} value={String(n)}>{l}</SelectItem>)}</SelectContent>
+            </Select>
+          </Row>
+        )}
+        <Row label="Cue volume" hint={`${Math.round(prefs.voiceVolume * 100)}% of your device volume`}>
+          <Slider aria-label="Cue volume" className="w-32" min={0} max={100} step={10} disabled={off} value={[Math.round(prefs.voiceVolume * 100)]} onValueChange={([n]) => update({ voiceVolume: n / 100 })} />
+        </Row>
+        <Row label="Countdown beeps" hint="Short tones for 3, 2, 1 and Go">
+          <Switch aria-label="Countdown beeps" checked={prefs.cueBeeps} disabled={off} onCheckedChange={(v) => update({ cueBeeps: v })} />
+        </Row>
+        <Row label="Vibration on cues" hint={canBuzz ? "Short pulses with each countdown" : "Not available on this device"}>
+          <Switch aria-label="Vibration on cues" checked={prefs.cueHaptics && canBuzz} disabled={off || !canBuzz} onCheckedChange={(v) => update({ cueHaptics: v })} />
+        </Row>
+        <Row label="Halfway callout" hint="Says Halfway during timed holds of 20 seconds or more">
+          <Switch aria-label="Halfway callout" checked={prefs.halfwayCue} disabled={off} onCheckedChange={(v) => update({ halfwayCue: v })} />
+        </Row>
+        <div className="pt-3 flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" onClick={test}>Play a test cue</Button>
+          <Button variant="ghost" size="sm" disabled={off} onClick={reset}>Reset section</Button>
+          {sync === "error" && <Button variant="outline" size="sm" onClick={() => void retry()}>Retry save</Button>}
+        </div>
       </CardContent>
     </Card>
   );
