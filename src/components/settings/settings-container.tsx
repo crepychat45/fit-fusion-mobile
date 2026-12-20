@@ -445,6 +445,7 @@ export function SettingsContainer() {
                 <L><DisplayNovaExtras /></L>
                 <L><DisplayPrimeExtras /></L>
                 <h2 className="text-lg font-semibold">Units & Workout Preferences</h2>
+                <L><WorkoutLivePanel /></L>
 
                 <L><UnitPreferences /></L>
                 <L><UnitsExtras /></L>

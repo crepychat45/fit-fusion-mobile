@@ -1,6 +1,7 @@
 # FitFusion Changelog
 
 ## Unreleased — Premium design and recorded training tools
+- Audio & Voice Coach: spoken exercise details, get-ready/rest/hold countdowns, device beeps and supported vibration; account-synced voice, speed, volume and countdown controls.
 - Optional Liquid, Forest, Premium Liquid and Red Velvet glass designs with account-synced global animation, glow and blur controls.
 - Premium Back returns from order review to plans, then the previous app screen; direct entry falls back to Home. Fixed a membership clock render loop that stalled navigation.
 - Account design sync can retry a failed initial read; older motion switches share the same setting.

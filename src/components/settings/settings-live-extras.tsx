@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Slider } from "@/components/ui/slider";
 import { useToast } from "@/hooks/use-toast";
 import { useWorkoutPrefs } from "@/hooks/use-workout-prefs";
-import { buzz, listVoices, onVoicesChanged, playTone, primeAudio, speak, speechSupported, vibrationSupported } from "@/lib/voice-coach";
+import { buzz, listVoices, onVoicesChanged, playTone, primeAudio, speak, speechSupported, stopSpeaking, vibrationSupported } from "@/lib/voice-coach";
 import { supabase } from "@/integrations/supabase/client";
 import { useCloudSettingsGroup as useCloudGroup, type CloudGroupState as SyncState } from "@/hooks/use-cloud-settings-group";
 import { runSecurityChecks, type SecurityCheck } from "@/lib/security-checks";
@@ -252,7 +252,7 @@ export function WorkoutLivePanel() {
         <Row label="Voice cues" hint={canSpeak ? "Speaks exercise names, sets, reps and countdowns" : "This device has no speech voice"}>
           <Switch aria-label="Voice cues" checked={prefs.voiceCues} disabled={off || !canSpeak} onCheckedChange={(v) => {
             update({ voiceCues: v });
-            if (v) speak("Voice cues on", prefs);
+            if (v) speak("Voice cues on", prefs); else stopSpeaking();
           }} />
         </Row>
         {canSpeak && (

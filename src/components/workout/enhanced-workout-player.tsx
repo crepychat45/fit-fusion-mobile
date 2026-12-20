@@ -113,7 +113,7 @@ export function EnhancedWorkoutPlayer({ exercises, workoutName, workoutId = work
   }, [completed.length]);
 
   /* ----------------------------- voice coach ----------------------------- */
-  const { prefs, update: updatePrefs } = useWorkoutPrefs();
+  const { prefs, update: updatePrefs, accountReady } = useWorkoutPrefs();
   const prefsRef = useRef(prefs);
   prefsRef.current = prefs;
   const [timer, setTimer] = useState<CoachTimer | null>(null);
@@ -206,7 +206,7 @@ export function EnhancedWorkoutPlayer({ exercises, workoutName, workoutId = work
     setCompleted(next);
     return next;
   };
-  const goTo = (i: number) => { setTimer(null); setIndex(i); };
+  const goTo = (i: number) => { stopSpeaking(); setTimer(null); setIndex(i); };
   const handleNext = () => {
     const next = markComplete();
     if (isLast) { finish(next); return; }
@@ -221,7 +221,7 @@ export function EnhancedWorkoutPlayer({ exercises, workoutName, workoutId = work
   const togglePlay = () => {
     primeAudio();
     if (timer?.kind === "ready") { setTimer(null); stopSpeaking(); return; }
-    if (isPlaying) { setPlaying(false); return; }
+    if (isPlaying) { stopSpeaking(); setPlaying(false); return; }
     startedRef.current = true;
     if (prefs.countdown > 0) {
       startTimer("ready", prefs.countdown);
@@ -280,23 +280,23 @@ export function EnhancedWorkoutPlayer({ exercises, workoutName, workoutId = work
                 <p className="text-sm font-semibold">Coach sound</p>
                 <div className="flex items-center justify-between gap-3">
                   <Label htmlFor="coach-voice" className="text-sm">Voice cues</Label>
-                  <Switch id="coach-voice" checked={prefs.voiceCues} disabled={!canSpeak} onCheckedChange={(v) => {
+                  <Switch id="coach-voice" checked={prefs.voiceCues} disabled={!canSpeak || !accountReady} onCheckedChange={(v) => {
                     updatePrefs({ voiceCues: v });
                     if (v) speak("Voice cues on", prefs); else stopSpeaking();
                   }} />
                 </div>
                 <div className="flex items-center justify-between gap-3">
                   <Label htmlFor="coach-beeps" className="text-sm">Countdown beeps</Label>
-                  <Switch id="coach-beeps" checked={prefs.cueBeeps} onCheckedChange={(v) => { primeAudio(); updatePrefs({ cueBeeps: v }); }} />
+                  <Switch id="coach-beeps" checked={prefs.cueBeeps} disabled={!accountReady} onCheckedChange={(v) => { primeAudio(); updatePrefs({ cueBeeps: v }); }} />
                 </div>
                 <div className="flex items-center justify-between gap-3">
                   <Label htmlFor="coach-buzz" className="text-sm">Vibration</Label>
-                  <Switch id="coach-buzz" checked={prefs.cueHaptics && vibrationSupported()} disabled={!vibrationSupported()} onCheckedChange={(v) => updatePrefs({ cueHaptics: v })} />
+                  <Switch id="coach-buzz" checked={prefs.cueHaptics && vibrationSupported()} disabled={!vibrationSupported() || !accountReady} onCheckedChange={(v) => updatePrefs({ cueHaptics: v })} />
                 </div>
                 <p className="text-xs text-muted-foreground">
                   {!canSpeak ? "This device has no speech voice, so cues use beeps only. " : ""}
                   {!vibrationSupported() ? "Vibration is not available on this device. " : ""}
-                  More voice options are in Settings.
+                  More voice options are in Settings. Keep the app open for reliable cues; background audio depends on your device.
                 </p>
               </PopoverContent>
             </Popover>

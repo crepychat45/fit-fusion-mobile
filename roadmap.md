@@ -1,3 +1,11 @@
+# Audio & Voice Coach
+- [x] Device speech engine, countdown cues and regression tests
+- [x] Account-synced voice options in Appearance & Units and player sound controls
+- [x] Player get-ready, rest and manual timed-hold countdowns
+- [x] Browser checks: native speech calls, settings reload/second-page visibility, rest add/skip, manual holds and mobile layout
+- [x] 134 regression tests passed; preview build OK
+- [ ] Physical-device audible speech, vibration and background operation (requires device checks)
+
 # Premium design and real-controls upgrade
 - [x] Shared semantic crystal surfaces, readable typography, blue/green/energy accents and reduced-motion card feedback
 - [x] Workouts cards with recorded completion count/latest date, repeat action, not-yet-done/short-session filters and clear filters

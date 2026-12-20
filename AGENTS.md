@@ -43,3 +43,5 @@
 - Preserve unacknowledged workout-library writes with account-specific local pending metadata excluded from the cloud mirror; consume explicit history events because native Storage method replacement is unreliable, preventing stale hydration from erasing favorites after reload.
 
 - Apply optional design styles through the single root DesignStyleSync and design-style helpers, storing account fields under account_settings.live and excluding its device copy from the legacy mirror; this keeps all screens and motion switches in sync without competing writers.
+
+- Keep workout cue rules and device speech/tone output in voice-coach and use account-scoped useWorkoutPrefs; this prevents guessed cues and cross-account device preference inheritance.
