@@ -1,3 +1,4 @@
+import { CoachTrainingLinks } from "@/components/coach-training-links";
 import { SettingsTransferPanel, PushDevicePanel } from "@/components/extras/page-toolkits";
 import React, { lazy, Suspense, useState, useEffect } from "react";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
@@ -492,6 +493,7 @@ export function SettingsContainer() {
 
 
             <TabsContent value="chat" className="mt-0">
+              <CoachTrainingLinks />
               <div className="space-y-6">
                 <L><ChatSettingsPanel /></L>
                 <L><ChatExtras /></L>

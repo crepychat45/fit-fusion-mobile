@@ -1,3 +1,4 @@
+import { CoachTrainingLinks } from "@/components/coach-training-links";
 import { TrainingRecordLinks } from "@/components/body/training-record-links";
 import { ProfileToolkit } from "@/components/extras/page-toolkits";
 import React, { useState, useEffect, useCallback, useMemo } from "react";
@@ -226,6 +227,7 @@ const Profile = () => {
       </div>
 
       <div className="px-4 py-5">
+        <CoachTrainingLinks />
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full max-w-4xl mx-auto">
           <TabsList className="grid grid-cols-4 sm:grid-cols-8 mb-5 bg-muted/40 backdrop-blur-sm rounded-xl h-auto gap-1 p-1">
             <TabsTrigger value="profile" className="text-[11px] rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><User className="h-3.5 w-3.5 mr-1" />Profile</TabsTrigger>

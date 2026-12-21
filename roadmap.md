@@ -1,3 +1,10 @@
+# Video repairs and connected training tools
+- [ ] Correct YouTube versus file playback, honest failures and external fallback on all workout paths
+- [ ] Remove unrelated films and invented video ratings/instructors
+- [ ] Add recorded-training coach prompts across Chat, Progress, Profile, Settings and More
+- [ ] Verify mobile/desktop video flows, training handoff and regression tests
+- [ ] Third-party YouTube availability remains provider-controlled
+
 # Audio & Voice Coach
 - [x] Device speech engine, countdown cues and regression tests
 - [x] Account-synced voice options in Appearance & Units and player sound controls

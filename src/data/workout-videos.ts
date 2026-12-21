@@ -13,26 +13,8 @@ export interface WorkoutVideoData {
   exerciseId?: string;
 }
 
-// Public HD demo videos — multiple CDNs for redundancy.
-const SAMPLE_VIDEO_POOL = [
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4",
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4",
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/VolkswagenGTIReview.mp4",
-];
-
-// Guaranteed-working fallbacks (small, fast MP4s on multiple CDNs).
-export const FALLBACK_VIDEO_URLS = [
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-  "https://download.samplelib.com/mp4/sample-5s.mp4",
-  "https://www.w3schools.com/html/mov_bbb.mp4",
-];
+// No unrelated sample films are used as workout demos.
+export const FALLBACK_VIDEO_URLS: string[] = [];
 
 // Unsplash fitness thumbnails
 const THUMB_POOL = [
@@ -52,75 +34,27 @@ const hash = (s: string) => {
   return Math.abs(h);
 };
 
-export const pickVideoUrl = (key: string) =>
-  SAMPLE_VIDEO_POOL[hash(key) % SAMPLE_VIDEO_POOL.length];
+// Existing workout records without a recorded demo keep an honest empty source.
+export const pickVideoUrl = (_key: string) => "";
 
 export const pickThumbnail = (key: string) =>
   THUMB_POOL[hash(key) % THUMB_POOL.length];
 
-export const workoutVideos: WorkoutVideoData[] = [
-  {
-    id: "v1",
-    title: "Full Body Strength - Complete Guide",
-    thumbnailUrl: THUMB_POOL[1],
-    videoUrl: SAMPLE_VIDEO_POOL[0],
-    duration: "15:30",
-    category: "Strength",
-    level: "Beginner",
-    description: "Complete full body strength workout demonstration with proper form guidance.",
-    workoutId: "1",
-  },
-  {
-    id: "v2",
-    title: "HIIT Cardio Blast - Full Workout",
-    thumbnailUrl: THUMB_POOL[0],
-    videoUrl: SAMPLE_VIDEO_POOL[1],
-    duration: "25:15",
-    category: "HIIT",
-    level: "Intermediate",
-    description: "High-intensity interval training for maximum calorie burn.",
-    workoutId: "2",
-  },
-  {
-    id: "v3",
-    title: "Core Crusher - Ab Workout",
-    thumbnailUrl: THUMB_POOL[3],
-    videoUrl: SAMPLE_VIDEO_POOL[2],
-    duration: "20:45",
-    category: "Strength",
-    level: "Beginner",
-    description: "Focused abdominal workout to strengthen your core.",
-    workoutId: "3",
-  },
-  {
-    id: "v4",
-    title: "Flexibility Flow - Stretching",
-    thumbnailUrl: THUMB_POOL[2],
-    videoUrl: SAMPLE_VIDEO_POOL[3],
-    duration: "12:00",
-    category: "Flexibility",
-    level: "Beginner",
-    description: "Improve mobility and reduce tension with stretching.",
-    workoutId: "4",
-  },
-];
-
-/** Get a preview video for any workout — falls back to a stable AI-generated demo. */
-export const getWorkoutVideo = (workoutId: string): WorkoutVideoData => {
-  const existing = workoutVideos.find((v) => v.workoutId === workoutId && !v.exerciseId);
-  if (existing) return existing;
+const DEMO_NAMES = ["Push-up", "Bodyweight Squat", "Plank", "Lunge", "Glute Bridge", "Burpee", "Jumping Jacks", "Mountain Climber", "Dead Bug", "Bird Dog", "Downward Dog", "Cat-Cow"];
+export const workoutVideos: WorkoutVideoData[] = DEMO_NAMES.map((name, i) => {
+  const match = resolveExerciseVideo(name);
   return {
-    id: `auto-w-${workoutId}`,
-    title: "AI-Generated Workout Preview",
-    thumbnailUrl: pickThumbnail(`w-${workoutId}`),
-    videoUrl: pickVideoUrl(`w-${workoutId}`),
-    duration: "3:45",
-    category: "Workout",
-    level: "All",
-    description: "AI-generated demo preview for this workout.",
-    workoutId,
+    id: `form-${i}`, title: match.title, thumbnailUrl: match.thumbnailUrl,
+    videoUrl: match.videoUrl, duration: "", category: i < 5 ? "Strength" : i < 8 ? "Cardio" : "Mobility",
+    level: "All", description: "External exercise demonstration. Availability and playback are controlled by YouTube.",
   };
-};
+});
+
+/** No whole-workout recording is claimed when none has been supplied. */
+export const getWorkoutVideo = (workoutId: string): WorkoutVideoData => ({
+  id: `w-${workoutId}`, title: "Workout video", thumbnailUrl: "", videoUrl: "", duration: "",
+  category: "Workout", level: "All", description: "No full-session video is attached. Use the exercise demos and written instructions.", workoutId,
+});
 
 /** Get a demo video for any exercise — always returns a valid, exercise-specific video. */
 export const getExerciseVideo = (
@@ -133,7 +67,7 @@ export const getExerciseVideo = (
     title: exerciseName ? `${exerciseName} — Form Demo` : match.title,
     thumbnailUrl: match.thumbnailUrl,
     videoUrl: match.videoUrl,
-    duration: "0:45",
+    duration: "",
     category: "Exercise",
     level: "All",
     description: `Proper-form demonstration${exerciseName ? ` for ${exerciseName}` : ""}.`,

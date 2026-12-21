@@ -138,9 +138,9 @@ export function resolveExerciseVideo(name: string): ExerciseVideoMatch {
   }
 
   return {
-    videoUrl: yt(GENERIC_FALLBACK_ID),
-    thumbnailUrl: thumb(GENERIC_FALLBACK_ID),
-    title: name || "Exercise Demo",
+    videoUrl: "",
+    thumbnailUrl: "",
+    title: name || "No matching exercise video",
     matchedKey: "generic",
     isYouTube: true,
   };

@@ -1,3 +1,4 @@
+import { CoachTrainingLinks } from "@/components/coach-training-links";
 import React, { useEffect, useState, useCallback, useRef } from "react";
 import { MobileNav } from "@/components/mobile-nav";
 import { EnhancedChatAuth } from "@/components/chat/enhanced-chat-auth";
@@ -61,7 +62,7 @@ const ChatPage = () => {
   const [connectionStatus, setConnectionStatus] = useState<
     "connecting" | "connected" | "disconnected"
   >("connecting");
-  const [onlineUsers, setOnlineUsers] = useState(3);
+  const [onlineUsers, setOnlineUsers] = useState(0);
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<User | null>(null);
 
@@ -555,7 +556,7 @@ const ChatPage = () => {
               </div>
               <div className="flex items-center gap-1 bg-white/10 backdrop-blur-sm rounded-full px-3 py-1">
                 <ShieldCheck className="w-3 h-3 text-green-400" />
-                <span className="text-white text-xs">E2E Encrypted</span>
+                <span className="text-white text-xs">Account sign-in required</span>
               </div>
               <div className="flex items-center gap-1 bg-white/10 backdrop-blur-sm rounded-full px-3 py-1">
                 <Camera className="w-3 h-3 text-blue-400" />
@@ -566,6 +567,7 @@ const ChatPage = () => {
         </div>
       </motion.div>
 
+      <div className="px-4 pt-3"><CoachTrainingLinks /></div>
       {/* Main Content */}
       <div
         className={`flex-1 flex flex-col overflow-hidden ${isMobile ? "pb-28" : "pb-4"}`}

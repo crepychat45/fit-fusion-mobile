@@ -1,6 +1,10 @@
 # FitFusion Changelog
 
 ## Unreleased — Premium design and recorded training tools
+- Correct file versus YouTube playback across previews, exercise demos and the player; manual load, retry and original-video fallback.
+- Removed unrelated sample films, invented instructors/ratings and false AI-video labels; moved video tools into the Videos tab for a faster workout library.
+- AI Coach workspace: streamed replies through the existing coach, four question starters, clear conversation, opt-in recorded 30-day totals and account-isolated screen state.
+- Connected coach shortcuts in Chat, Progress, Profile, Settings → Chat and More; no private records in links.
 - Audio & Voice Coach: spoken exercise details, get-ready/rest/hold countdowns, device beeps and supported vibration; account-synced voice, speed, volume and countdown controls.
 - Optional Liquid, Forest, Premium Liquid and Red Velvet glass designs with account-synced global animation, glow and blur controls.
 - Premium Back returns from order review to plans, then the previous app screen; direct entry falls back to Home. Fixed a membership clock render loop that stalled navigation.

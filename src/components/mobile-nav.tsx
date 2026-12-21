@@ -547,6 +547,7 @@ export function MobileNav() {
   const quickActions = useMemo(
     () => [
       { id: "ai-assistant", icon: Brain, label: "AI Coach", action: openAI, badge: showAiNew ? "NEW" : null },
+      { id: "coach-workspace", icon: Target, label: "Coach workspace", action: () => { setShowMore(false); navigate("/coach"); }, badge: null },
       { id: "security", icon: Shield, label: "Security", action: () => { setShowQuickLaunch(false); setShowSecurity(true); }, badge: null as string | null },
       { id: "voice", icon: Mic, label: "Voice", action: openVoice, badge: null },
       { id: "quick-workout", icon: Play, label: "Start", action: () => { setShowQuickLaunch(false); navigate("/workouts"); }, badge: null },
@@ -585,6 +586,7 @@ export function MobileNav() {
       },
       { id: "install-app", icon: Download, label: "Install App", action: () => { setShowMore(false); setShowInstall(true); }, badge: "PWA" as string | null },
       { id: "ai-assistant", icon: Brain, label: "AI Coach", action: openAI, badge: showAiNew ? "NEW" : null },
+      { id: "coach-workspace", icon: Target, label: "Coach workspace", action: () => { setShowMore(false); navigate("/coach"); }, badge: null },
       { id: "security", icon: Shield, label: "Security", action: () => setShowSecurity(true), badge: null as string | null },
       { id: "voice", icon: Mic, label: "Voice", action: openVoice, badge: null },
       { id: "notifications", icon: Bell, label: "Alerts", action: () => { setShowMore(false); navigate("/notifications"); }, badge: notifications > 0 ? String(notifications) : null },

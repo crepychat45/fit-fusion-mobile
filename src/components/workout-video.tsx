@@ -1,316 +1,59 @@
-import React, { useState, useRef, useEffect, useMemo } from "react";
-import { Card, CardContent } from "@/components/ui/card";
+import React, { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import {
-  Play,
-  Pause,
-  Volume2,
-  VolumeX,
-  Maximize,
-  RotateCcw,
-  PictureInPicture2,
-} from "lucide-react";
-import { FALLBACK_VIDEO_URLS } from "@/data/workout-videos";
-import { isYouTubeEmbed } from "@/data/exercise-video-map";
+import { Card, CardContent } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Play, Pause, RotateCcw, ExternalLink, PictureInPicture2, Maximize } from "lucide-react";
+import { playbackFailure, safeVideoUrl, youtubeEmbedUrl, youtubeVideoId } from "@/lib/video-source";
 
 interface WorkoutVideoProps {
-  title: string;
-  thumbnailUrl: string;
-  videoUrl: string;
-  duration: string;
-  /** Render the player inline (no card/dialog wrapper) with autoplay. */
-  inline?: boolean;
-  autoPlay?: boolean;
-  loop?: boolean;
+  title: string; thumbnailUrl: string; videoUrl: string; duration: string;
+  mirror?: boolean; inline?: boolean; autoPlay?: boolean; loop?: boolean; onEnded?: () => void;
 }
-
-/**
- * Inline video player – autoplays muted (browser policy safe), shows controls.
- * Handles play/pause, mute, restart, fullscreen, and hides load errors gracefully.
- */
-function YouTubePlayer({ videoUrl, title }: { videoUrl: string; title: string }) {
-  return (
-    <div className="relative w-full bg-black">
-      <iframe
-        key={videoUrl}
-        src={videoUrl}
-        title={title}
-        className="w-full aspect-video border-0"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        allowFullScreen
-        loading="lazy"
-        referrerPolicy="strict-origin-when-cross-origin"
-      />
-    </div>
-  );
-}
-
-function InlineVideoPlayerImpl({
-  title,
-  thumbnailUrl,
-  videoUrl,
-  autoPlay = true,
-  loop = false,
-}: Pick<WorkoutVideoProps, "title" | "thumbnailUrl" | "videoUrl" | "autoPlay" | "loop">) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-
-
-  // Build a de-duped source chain: primary URL first, then fallbacks.
-  const sources = useMemo(() => {
-    const list = [videoUrl, ...FALLBACK_VIDEO_URLS].filter(
-      (u, i, a) => u && a.indexOf(u) === i,
-    );
-    return list;
-  }, [videoUrl]);
-
-  const [sourceIdx, setSourceIdx] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(autoPlay);
-  const [isMuted, setIsMuted] = useState(true);
-  const [errored, setErrored] = useState(false);
+function InlinePlayer({ title, thumbnailUrl, videoUrl, autoPlay = false, loop = false, onEnded, mirror = false }: WorkoutVideoProps) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [started, setStarted] = useState(autoPlay);
+  const [playing, setPlaying] = useState(false);
+  const [error, setError] = useState("");
+  const [revision, setRevision] = useState(0);
   const [speed, setSpeed] = useState(1);
-  const [buffering, setBuffering] = useState(false);
-
-  // Reset when incoming videoUrl changes
-  useEffect(() => {
-    setSourceIdx(0);
-    setErrored(false);
-  }, [videoUrl]);
-
-  useEffect(() => {
-    const video = videoRef.current;
+  const source = safeVideoUrl(videoUrl);
+  const youtube = youtubeEmbedUrl(videoUrl, autoPlay, loop);
+  const id = youtubeVideoId(videoUrl);
+  useEffect(() => { setStarted(autoPlay); setPlaying(false); setError(""); setSpeed(1); }, [videoUrl, autoPlay]);
+  const play = () => {
+    const video = ref.current;
     if (!video) return;
-    video.muted = true;
-    if (autoPlay) {
-      const attempt = video.play();
-      if (attempt && typeof attempt.catch === "function") {
-        attempt.catch(() => setIsPlaying(false));
-      }
-    }
-  }, [sourceIdx, autoPlay]);
-
-  const handleError = () => {
-    // Try next fallback in the chain before giving up.
-    if (sourceIdx < sources.length - 1) {
-      setSourceIdx((i) => i + 1);
-    } else {
-      setErrored(true);
-    }
+    setError("");
+    video.play().catch(e => { setPlaying(false); setError(playbackFailure(e)); });
   };
-
-  const togglePlay = () => {
-    const v = videoRef.current;
-    if (!v) return;
-    if (v.paused) {
-      v.play().catch(() => setIsPlaying(false));
-    } else {
-      v.pause();
-    }
-  };
-
-  const toggleMute = () => {
-    const v = videoRef.current;
-    if (!v) return;
-    v.muted = !v.muted;
-    setIsMuted(v.muted);
-  };
-
-  const restart = () => {
-    const v = videoRef.current;
-    if (!v) return;
-    v.currentTime = 0;
-    v.play().catch(() => {});
-  };
-
-  const goFullscreen = () => {
-    const v = videoRef.current;
-    if (!v) return;
-    if (document.fullscreenElement) {
-      document.exitFullscreen().catch(() => {});
-    } else {
-      v.requestFullscreen?.().catch(() => {});
-    }
-  };
-
-  const retryFromStart = () => {
-    setSourceIdx(0);
-    setErrored(false);
-  };
-
-  if (errored) {
-    return (
-      <div className="w-full aspect-video bg-muted flex flex-col items-center justify-center text-muted-foreground gap-2">
-        <p className="text-sm font-medium">Exercise demo temporarily offline</p>
-        <p className="text-xs opacity-60 line-clamp-1">{title}</p>
-        <Button size="sm" variant="secondary" onClick={retryFromStart}>
-          <RotateCcw className="h-3 w-3 mr-1" /> Retry
-        </Button>
-      </div>
-    );
-  }
-
-  const currentSrc = sources[sourceIdx];
-
-  const cycleSpeed = () => {
-    const v = videoRef.current;
-    if (!v) return;
-    const speeds = [0.5, 0.75, 1, 1.25, 1.5];
-    const next = speeds[(speeds.indexOf(speed) + 1) % speeds.length];
-    v.playbackRate = next;
-    setSpeed(next);
-  };
-
-  const togglePip = async () => {
-    const v = videoRef.current as (HTMLVideoElement & { requestPictureInPicture?: () => Promise<unknown> }) | null;
-    if (!v) return;
-    try {
-      if (document.pictureInPictureElement) await document.exitPictureInPicture();
-      else await v.requestPictureInPicture?.();
-    } catch { /* not supported */ }
-  };
-
-  const onKey = (e: React.KeyboardEvent) => {
-    const v = videoRef.current;
-    if (!v) return;
-    if (e.key === " " || e.key === "k") { e.preventDefault(); togglePlay(); }
-    else if (e.key === "m") toggleMute();
-    else if (e.key === "f") goFullscreen();
-    else if (e.key === "ArrowRight") v.currentTime = Math.min(v.duration || 0, v.currentTime + 5);
-    else if (e.key === "ArrowLeft") v.currentTime = Math.max(0, v.currentTime - 5);
-  };
-
-  const pipSupported = typeof document !== "undefined" && "pictureInPictureEnabled" in document && document.pictureInPictureEnabled;
-
-  return (
-    <div className="relative w-full bg-black group outline-none" tabIndex={0} onKeyDown={onKey} aria-label={`${title} video, press space to play or pause`}>
-      <video
-        ref={videoRef}
-        key={currentSrc}
-        src={currentSrc}
-        poster={thumbnailUrl || "/placeholder.svg"}
-        className="w-full aspect-video object-contain bg-black"
-        autoPlay={autoPlay}
-        muted={isMuted}
-        loop={loop}
-        playsInline
-        preload="metadata"
-        controls
-        onPlay={() => setIsPlaying(true)}
-        onPause={() => setIsPlaying(false)}
-        onEnded={() => setIsPlaying(false)}
-        onWaiting={() => setBuffering(true)}
-        onPlaying={() => setBuffering(false)}
-        onCanPlay={() => setBuffering(false)}
-        onLoadedMetadata={(e) => { e.currentTarget.playbackRate = speed; }}
-        onError={handleError}
-      />
-      {buffering && (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div className="h-10 w-10 rounded-full border-4 border-white/30 border-t-white animate-spin" />
-        </div>
-      )}
-
-      <div className="absolute top-2 right-2 flex gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity">
-        <Button size="sm" variant="secondary" className="h-8 px-2 bg-black/60 hover:bg-black/80 text-white border-0 text-xs" onClick={cycleSpeed} aria-label={`Playback speed ${speed}x`}>
-          {speed}x
-        </Button>
-        {pipSupported && (
-          <Button size="icon" variant="secondary" className="h-8 w-8 bg-black/60 hover:bg-black/80 text-white border-0" onClick={togglePip} aria-label="Picture in picture">
-            <PictureInPicture2 className="h-4 w-4" />
-          </Button>
-        )}
-        <Button size="icon" variant="secondary" className="h-8 w-8 bg-black/60 hover:bg-black/80 text-white border-0" onClick={togglePlay} aria-label={isPlaying ? "Pause" : "Play"}>
-          {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-        </Button>
-        <Button size="icon" variant="secondary" className="h-8 w-8 bg-black/60 hover:bg-black/80 text-white border-0" onClick={toggleMute} aria-label={isMuted ? "Unmute" : "Mute"}>
-          {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-        </Button>
-        <Button size="icon" variant="secondary" className="h-8 w-8 bg-black/60 hover:bg-black/80 text-white border-0" onClick={restart} aria-label="Restart">
-          <RotateCcw className="h-4 w-4" />
-        </Button>
-        <Button size="icon" variant="secondary" className="h-8 w-8 bg-black/60 hover:bg-black/80 text-white border-0" onClick={goFullscreen} aria-label="Fullscreen">
-          <Maximize className="h-4 w-4" />
-        </Button>
-      </div>
+  const retry = () => { setError(""); setRevision(n => n + 1); setStarted(true); };
+  if (!source) return <div className="rounded-xl border bg-muted/40 p-6 text-center"><p className="font-medium">No video attached</p><p className="mt-1 text-sm text-muted-foreground">Use this exercise's written instructions. No substitute clip is shown.</p></div>;
+  const original = id ? `https://www.youtube.com/watch?v=${id}` : source;
+  return <section aria-label={`${title} video player`} className="overflow-hidden rounded-xl border bg-card text-card-foreground">
+    <div className={`relative aspect-video bg-black ${mirror ? "scale-x-[-1]" : ""}`}>
+      {youtube ? started ? <iframe key={`${youtube}-${revision}`} src={youtube} title={`${title} video`} className="h-full w-full border-0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /> : <div className="flex h-full flex-col items-center justify-center gap-3 p-4 text-white">
+        <p className="text-center text-sm">YouTube exercise demo · loads when you press Play</p><Button onClick={() => setStarted(true)}><Play className="mr-2 h-4 w-4" />Play video</Button>
+      </div> : <video key={`${source}-${revision}`} ref={ref} src={source} poster={thumbnailUrl || undefined} controls playsInline preload="metadata" autoPlay={autoPlay} muted={autoPlay} loop={loop} className="h-full w-full object-contain"
+        onPlay={() => { setPlaying(true); setError(""); }} onPause={() => setPlaying(false)} onEnded={() => { setPlaying(false); onEnded?.(); }}
+        onLoadedMetadata={e => { e.currentTarget.playbackRate = speed; }} onError={() => { setPlaying(false); setError('The video source is unavailable or unsupported. Retry or open the original video.'); }} />}
     </div>
-  );
+    <div className="flex flex-wrap items-center gap-2 p-3">
+      {!youtube && <>
+        <Button size="sm" variant="outline" onClick={() => playing ? ref.current?.pause() : play()}>{playing ? <Pause className="mr-1 h-4 w-4" /> : <Play className="mr-1 h-4 w-4" />}{playing ? "Pause video" : "Play video"}</Button>
+        <Button size="sm" variant="outline" onClick={() => { const v = ref.current; if (v && Number.isFinite(v.duration)) v.currentTime = Math.max(0, v.currentTime - 10); }}>−10 sec</Button>
+        <Button size="sm" variant="outline" onClick={() => { const v = ref.current; if (v && Number.isFinite(v.duration)) v.currentTime = Math.min(v.duration, v.currentTime + 10); }}>+10 sec</Button>
+        <Button size="sm" variant="outline" aria-label={`Playback speed ${speed}x`} onClick={() => { const next = speed >= 1.5 ? .5 : speed + .25; if (ref.current) ref.current.playbackRate = next; setSpeed(next); }}>{speed}x</Button>
+        {document.pictureInPictureEnabled && <Button size="sm" variant="outline" aria-label="Picture in picture" onClick={() => { const v = ref.current; if (!v || v.readyState === 0) return; (document.pictureInPictureElement ? document.exitPictureInPicture() : v.requestPictureInPicture()).catch(() => setError('Picture in picture is unavailable in this browser.')); }}><PictureInPicture2 className="h-4 w-4" /></Button>}
+        <Button size="sm" variant="outline" aria-label="Fullscreen" onClick={() => { const v = ref.current as HTMLVideoElement & { webkitEnterFullscreen?: () => void }; if (v?.requestFullscreen) v.requestFullscreen().catch(() => setError('Fullscreen is unavailable here. Try the native video controls.')); else v?.webkitEnterFullscreen?.(); }}><Maximize className="h-4 w-4" /></Button>
+      </>}
+      <Button size="sm" variant="outline" onClick={retry}><RotateCcw className="mr-1 h-4 w-4" />Reload video</Button>
+      <Button size="sm" variant="outline" asChild><a href={original} target="_blank" rel="noopener noreferrer"><ExternalLink className="mr-1 h-4 w-4" />Open original video</a></Button>
+    </div>
+    {youtube && <p className="px-3 pb-3 text-xs text-muted-foreground">If YouTube blocks this embedded video, use Open original video. Speed, sound and fullscreen are in YouTube's controls.</p>}
+    {error && <p role="alert" className="px-3 pb-3 text-sm text-destructive">{error}</p>}
+  </section>;
 }
-function InlineVideoPlayer(
-  props: Pick<WorkoutVideoProps, "title" | "thumbnailUrl" | "videoUrl" | "autoPlay" | "loop">,
-) {
-  if (isYouTubeEmbed(props.videoUrl)) {
-    return <YouTubePlayer videoUrl={props.videoUrl} title={props.title} />;
-  }
-  return <InlineVideoPlayerImpl {...props} />;
-}
-
-
-export function WorkoutVideo({
-  title,
-  thumbnailUrl,
-  videoUrl,
-  duration,
-  inline = false,
-  autoPlay = true,
-  loop = false,
-}: WorkoutVideoProps) {
-  if (inline) {
-    return (
-      <InlineVideoPlayer
-        title={title}
-        thumbnailUrl={thumbnailUrl}
-        videoUrl={videoUrl}
-        autoPlay={autoPlay}
-        loop={loop}
-      />
-    );
-  }
-
-  return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Card className="overflow-hidden cursor-pointer hover:shadow-md transition-shadow">
-          <div className="relative">
-            <img
-              src={thumbnailUrl || "/placeholder.svg"}
-              alt={title}
-              className="w-full aspect-video object-cover"
-              loading="lazy"
-            />
-            <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
-              <div className="rounded-full bg-primary/90 p-2">
-                <Play className="h-6 w-6 text-white" fill="white" />
-              </div>
-            </div>
-            <div className="absolute bottom-2 right-2 bg-black/70 text-white text-xs px-2 py-1 rounded">
-              {duration}
-            </div>
-          </div>
-          <CardContent className="p-3">
-            <h3 className="font-medium text-sm line-clamp-1">{title}</h3>
-          </CardContent>
-        </Card>
-      </DialogTrigger>
-
-      <DialogContent className="sm:max-w-[720px] p-0 overflow-hidden">
-        <DialogHeader className="p-4 pb-2">
-          <DialogTitle className="text-base">{title}</DialogTitle>
-        </DialogHeader>
-        <InlineVideoPlayer
-          title={title}
-          thumbnailUrl={thumbnailUrl}
-          videoUrl={videoUrl}
-          autoPlay
-          loop={loop}
-        />
-      </DialogContent>
-    </Dialog>
-  );
+export function WorkoutVideo(props: WorkoutVideoProps) {
+  if (props.inline) return <InlinePlayer {...props} />;
+  return <Dialog><DialogTrigger asChild><button type="button" className="w-full text-left" aria-label={`Watch ${props.title}`}><Card className="overflow-hidden"><div className="flex aspect-video items-center justify-center bg-muted"><Play className="h-10 w-10 text-primary" /></div><CardContent className="p-3"><h3 className="font-medium">{props.title}</h3></CardContent></Card></button></DialogTrigger><DialogContent className="max-w-3xl"><DialogHeader><DialogTitle>{props.title}</DialogTitle></DialogHeader><InlinePlayer {...props} /></DialogContent></Dialog>;
 }

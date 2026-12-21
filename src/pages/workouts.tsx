@@ -23,6 +23,7 @@ import { AIWorkoutVideos } from "@/components/workout/ai-workout-videos";
 import { AIWorkoutBuilder } from "@/components/features/ai-workout-builder";
 import { RecoveryFocusWidget } from "@/components/workout/recovery-focus-widget";
 import { WorkoutCategories } from "@/components/workout/workout-categories";
+import { WorkoutVideo } from "@/components/workout-video";
 import { WorkoutVideoLab } from "@/components/workout/workout-video-lab";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { Workout } from "@/data/workouts";
@@ -183,11 +184,6 @@ const Workouts = () => {
             <RecoveryFocusWidget onStart={() => navigate("/workouts?quick=true")} />
           </motion.div>
 
-          {/* Video Training Lab */}
-          <motion.div variants={fadeUp} initial="hidden" animate="visible" className="mb-5">
-            <WorkoutVideoLab />
-          </motion.div>
-
           {/* Categories */}
           <motion.div variants={fadeUp} initial="hidden" animate="visible" className="mb-5">
             <WorkoutCategories onSelect={(cat) => setFilterType(cat)} />
@@ -298,7 +294,7 @@ const Workouts = () => {
                 </TabsContent>
 
                 <TabsContent value="builder" className="mt-0"><AIWorkoutBuilder /></TabsContent>
-                <TabsContent value="videos" className="mt-0"><AIWorkoutVideos /></TabsContent>
+                <TabsContent value="videos" className="mt-0 space-y-4"><WorkoutVideoLab /><AIWorkoutVideos /></TabsContent>
 
                 <TabsContent value="ai" className="space-y-3 mt-0">
                   <Card className="border-border/20 bg-gradient-to-r from-primary/5 to-accent/5 backdrop-blur-sm">
@@ -345,15 +341,7 @@ const Workouts = () => {
               <DialogTitle>{previewWorkout?.title}</DialogTitle>
             </DialogHeader>
             {previewWorkout?.videoUrl && (
-              <video
-                key={previewWorkout.id}
-                src={previewWorkout.videoUrl}
-                poster={previewWorkout.thumbnailUrl}
-                controls
-                playsInline
-                preload="metadata"
-                className="w-full rounded-lg bg-foreground"
-              />
+              <WorkoutVideo title={previewWorkout.title} videoUrl={previewWorkout.videoUrl} thumbnailUrl={previewWorkout.thumbnailUrl || ""} duration="" inline />
             )}
             <p className="text-sm text-muted-foreground">{previewWorkout?.description}</p>
             <div className="flex flex-wrap gap-2">

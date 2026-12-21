@@ -1,3 +1,4 @@
+import { CoachTrainingLinks } from "@/components/coach-training-links";
 import { TrainingRecordLinks } from "@/components/body/training-record-links";
 import { ProgressToolkit } from "@/components/extras/page-toolkits";
 import React, { useMemo, useState } from "react";
@@ -149,6 +150,7 @@ const ProgressPage = () => {
       </div>
 
       <div className="px-4 py-5">
+        <CoachTrainingLinks />
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="grid grid-cols-4 mb-5 bg-muted/40 backdrop-blur-sm rounded-xl h-10">
             <TabsTrigger value="overview" className="text-xs rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"><BarChart3 className="h-3.5 w-3.5 mr-1" />Overview</TabsTrigger>

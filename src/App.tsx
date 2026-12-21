@@ -95,6 +95,7 @@ const Help = lazyWithRetry(() => import("./pages/help"));
 const SmartwatchSettings = lazyWithRetry(() => import("./pages/smartwatch-settings"));
 const ExportData = lazyWithRetry(() => import("./pages/export-data"));
 const Subscription = lazyWithRetry(() => import("./pages/subscription"));
+const CoachPage = lazyWithRetry(() => import("./pages/coach"));
 const ChatPage = lazyWithRetry(() => import("./pages/chat"));
 const AuthPage = lazyWithRetry(() => import("./components/auth/auth-page"));
 const ResetPassword = lazyWithRetry(() => import("./pages/reset-password"));
@@ -190,6 +191,7 @@ const AppContent: React.FC = () => {
           <Route path="/exercise/:workoutId/:exerciseId" element={<ProtectedRoute><P><ExerciseDetail /></P></ProtectedRoute>} />
           <Route path="/progress" element={<ProtectedRoute><P><Progress /></P></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><P><Profile /></P></ProtectedRoute>} />
+          <Route path="/coach" element={<ProtectedRoute><P><CoachPage /></P></ProtectedRoute>} />
           <Route path="/chat" element={<ProtectedRoute><P><ChatPage /></P></ProtectedRoute>} />
           <Route path="/settings" element={<ProtectedRoute><P><Settings /></P></ProtectedRoute>} />
           <Route path="/about" element={<ProtectedRoute><P><About /></P></ProtectedRoute>} />
