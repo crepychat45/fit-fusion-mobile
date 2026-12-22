@@ -140,7 +140,7 @@ const WorkoutDetail = () => {
 
           {/* Enhanced Video Section */}
           <div className="mt-4 grid grid-cols-1 gap-3">
-            {workoutVideo && (
+            {workoutVideo.videoUrl && (
               <div
                 className="relative aspect-video rounded-lg overflow-hidden cursor-pointer group shadow-lg"
                 onClick={() => openVideoPreview(workoutVideo.videoUrl)}
@@ -332,6 +332,7 @@ const WorkoutDetail = () => {
                   thumbnailUrl={workoutVideo.thumbnailUrl}
                   videoUrl={workoutVideo.videoUrl}
                   duration={workoutVideo.duration}
+                  inline
                 />
                 {workout.exercises.slice(0, 3).map((exercise) => {
                   const ev = getExerciseVideo(exercise.id, exercise.name);

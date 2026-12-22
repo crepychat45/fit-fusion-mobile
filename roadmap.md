@@ -1,9 +1,10 @@
 # Video repairs and connected training tools
-- [ ] Correct YouTube versus file playback, honest failures and external fallback on all workout paths
-- [ ] Remove unrelated films and invented video ratings/instructors
-- [ ] Add recorded-training coach prompts across Chat, Progress, Profile, Settings and More
-- [ ] Verify mobile/desktop video flows, training handoff and regression tests
-- [ ] Third-party YouTube availability remains provider-controlled
+- [x] Correct YouTube versus file playback, explicit start, honest failures and original-video fallback
+- [x] Remove unrelated films and invented video ratings/instructors; unknown demos have no substitute
+- [x] Add streamed coach workspace and opt-in recorded summaries; link Chat, Progress, Profile, Settings and More
+- [x] Desktop video type/start/retry destinations, search/empty states, mirror/interval controls; mobile coach and all five handoffs verified
+- [x] Real authenticated coach reply exercised; regression tests cover native policy failure and manual recovery
+- [ ] Full audible/video-stream playback on personal devices and all third-party clips (requires device checks; YouTube restrictions cannot be overridden)
 
 # Audio & Voice Coach
 - [x] Device speech engine, countdown cues and regression tests

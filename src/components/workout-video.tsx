@@ -30,7 +30,7 @@ function InlinePlayer({ title, thumbnailUrl, videoUrl, autoPlay = false, loop = 
   if (!source) return <div className="rounded-xl border bg-muted/40 p-6 text-center"><p className="font-medium">No video attached</p><p className="mt-1 text-sm text-muted-foreground">Use this exercise's written instructions. No substitute clip is shown.</p></div>;
   const original = id ? `https://www.youtube.com/watch?v=${id}` : source;
   return <section aria-label={`${title} video player`} className="overflow-hidden rounded-xl border bg-card text-card-foreground">
-    <div className={`relative aspect-video bg-black ${mirror ? "scale-x-[-1]" : ""}`}>
+    <div className={`relative aspect-video bg-black ${mirror && (!youtube || started) ? "scale-x-[-1]" : ""}`}>
       {youtube ? started ? <iframe key={`${youtube}-${revision}`} src={youtube} title={`${title} video`} className="h-full w-full border-0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /> : <div className="flex h-full flex-col items-center justify-center gap-3 p-4 text-white">
         <p className="text-center text-sm">YouTube exercise demo · loads when you press Play</p><Button onClick={() => setStarted(true)}><Play className="mr-2 h-4 w-4" />Play video</Button>
       </div> : <video key={`${source}-${revision}`} ref={ref} src={source} poster={thumbnailUrl || undefined} controls playsInline preload="metadata" autoPlay={autoPlay} muted={autoPlay} loop={loop} className="h-full w-full object-contain"
