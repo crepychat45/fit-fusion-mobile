@@ -31,4 +31,22 @@ describe('video playback recovery', () => {
       expect(el.querySelector('a')?.href).toBe('https://www.youtube.com/watch?v=IODxDxX7oi4');
     } finally { await act(async () => root.unmount()); }
   });
+  it('accepts errors only from the real iframe and its allowed origin', async () => {
+    const el = document.createElement('div'); document.body.append(el); const root = createRoot(el);
+    try {
+      await act(async () => root.render(<WorkoutVideo title="Push-up" videoUrl="https://youtu.be/IODxDxX7oi4" thumbnailUrl="" duration="" inline />));
+      await act(async () => [...el.querySelectorAll('button')].find(b => b.textContent === 'Play video')!.click());
+      const frame = el.querySelector('iframe')!;
+      const data = JSON.stringify({ event: 'onError', info: 150 });
+      await act(async () => window.dispatchEvent(new MessageEvent('message', { source: frame.contentWindow, origin: 'https://attacker.test', data })));
+      expect(el.querySelector('[role=alert]')).toBeNull();
+      await act(async () => window.dispatchEvent(new MessageEvent('message', { source: window, origin: 'https://www.youtube-nocookie.com', data })));
+      expect(el.querySelector('[role=alert]')).toBeNull();
+      await act(async () => window.dispatchEvent(new MessageEvent('message', { source: frame.contentWindow, origin: 'https://www.youtube-nocookie.com', data })));
+      expect(el.querySelector('[role=alert]')?.textContent).toContain('owner');
+      await act(async () => [...el.querySelectorAll('button')].find(b => b.textContent === 'Reload video')!.click());
+      expect(el.querySelector('[role=alert]')).toBeNull();
+    } finally { await act(async () => root.unmount()); el.remove(); }
+  });
+
 });

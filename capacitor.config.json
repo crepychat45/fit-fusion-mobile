@@ -5,7 +5,7 @@
   "backgroundColor": "#0a0a0f",
   "server": {
     "url": "https://fitxfusion.lovable.app",
-    "cleartext": true,
+    "cleartext": false,
     "androidScheme": "https"
   },
   "android": {

@@ -1,3 +1,13 @@
+# December stability and selected tools upgrade
+- [ ] Video: verify existing links, replace confirmed unavailable clips with matching verified demonstrations; detect playback errors without bypassing provider restrictions
+- [ ] Device/privacy: replace simulated Profile devices with actual browser capabilities and permission/account links
+- [ ] Training/progress: recorded current-versus-previous period comparison
+- [ ] AI Coach: selectable recorded ranges, explicit context preview and follow-up tools; no automatic calls
+- [ ] Startup: remove fabricated security/AI initialization and unnecessary resource prefetch
+- [ ] Compatible packages/Capacitor maintenance update, HTTPS-only native configuration
+- [ ] Regression tests, signed-in desktop/mobile checks and save changes
+- [ ] Personal-device Android/BLE/push checks (requires supported physical device and native build)
+
 # Video repairs and connected training tools
 - [x] Correct YouTube versus file playback, explicit start, honest failures and original-video fallback
 - [x] Remove unrelated films and invented video ratings/instructors; unknown demos have no substitute

@@ -43,6 +43,7 @@ const ChatMaxExtras = MaxX("ChatMaxExtras");
 const DataMaxExtras = MaxX("DataMaxExtras");
 const DeveloperMaxExtras = MaxX("DeveloperMaxExtras");
 const AboutMaxExtras = MaxX("AboutMaxExtras");
+const DeviceCapabilitiesPanel = lazy(() => import("@/components/profile/devices-panel"));
 const AccountSettings = lazy(() => import("./account-settings").then(m => ({ default: m.AccountSettings })));
 const DisplaySettings = lazy(() => import("./display-settings").then(m => ({ default: m.DisplaySettings })));
 const PrivacySettings = lazy(() => import("./privacy-settings").then(m => ({ default: m.PrivacySettings })));
@@ -464,6 +465,7 @@ export function SettingsContainer() {
 
             <TabsContent value="privacy" className="mt-0">
               <div className="space-y-6">
+                <L><DeviceCapabilitiesPanel /></L>
                 <PermissionCenter />
                 <L><PrivacyProExtras /></L>
                 <L><PrivacyUltraExtras /></L>

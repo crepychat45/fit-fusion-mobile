@@ -1,6 +1,7 @@
 /**
  * Exercise-specific demo video map.
- * Each exercise name maps to a curated YouTube demo video with proper form.
+ * Exercise links verified for availability and embed permission on 2026-12-23.
+ * Provider availability can change; these are demonstrations, not form assessments.
  * The `resolveExerciseVideo` function does case-insensitive keyword matching
  * so variants like "Push-ups", "PUSH UP", "Wide Push-Up" all resolve.
  */
@@ -23,7 +24,7 @@ const thumb = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 const EXERCISE_LIBRARY: Array<[string[], string, string]> = [
   // Legs — barbell / compound
   [["romanian deadlift", "rdl"], "2SHsk9AzdjA", "Romanian Deadlift"],
-  [["sumo deadlift"], "3EnW3JqDX6Y", "Sumo Deadlift"],
+  [["sumo deadlift"], "JF3iwfK5WI0", "Sumo Deadlift"],
   [["deadlift"], "op9kVnSso6Q", "Deadlift"],
   [["front squat"], "tlfahNdNPPI", "Front Squat"],
   [["back squat", "barbell squat"], "SW_C1A-rejs", "Back Squat"],
@@ -31,11 +32,11 @@ const EXERCISE_LIBRARY: Array<[string[], string, string]> = [
   [["jump squat"], "CVaEhXotL7M", "Jump Squat"],
   [["bulgarian split squat", "split squat"], "2C-uNgKwPLE", "Bulgarian Split Squat"],
   [["squat"], "YaXPRqUwItQ", "Bodyweight Squat"],
-  [["reverse lunge"], "xrPteyQlPvo", "Reverse Lunge"],
+  [["reverse lunge"], "69Aqx2114c8", "Reverse Lunge"],
   [["walking lunge", "lunge"], "QOVaHwm-Q6U", "Lunge"],
   [["step up", "step-up"], "WCFCdxzFBa4", "Step Up"],
   [["hip thrust"], "SEdqd1n0cvg", "Hip Thrust"],
-  [["glute bridge"], "m2Zx-57cSok", "Glute Bridge"],
+  [["glute bridge"], "XLXGydU5DdU", "Glute Bridge"],
   [["calf raise"], "-M4-G8p8fmc", "Calf Raise"],
   [["wall sit"], "y-wV4Venusw", "Wall Sit"],
 
@@ -44,9 +45,9 @@ const EXERCISE_LIBRARY: Array<[string[], string, string]> = [
   [["decline bench"], "LfyQBUKR8SE", "Decline Bench Press"],
   [["bench press", "chest press"], "rT7DgCr-3pg", "Bench Press"],
   [["dumbbell fly", "chest fly"], "eozdVDA78K0", "Chest Fly"],
-  [["wide push", "wide-push"], "0F-6Bcr5oxo", "Wide Push-Up"],
+  [["wide push", "wide-push"], "skWcxqxh2qw", "Wide Push-Up"],
   [["diamond push"], "J0DnG1_S92I", "Diamond Push-Up"],
-  [["decline push"], "SKPab2YguwE", "Decline Push-Up"],
+  [["decline push"], "u60QN9daVUY", "Decline Push-Up"],
   [["incline push"], "4dF1DOWzf20", "Incline Push-Up"],
   [["push up", "pushup", "push-up"], "IODxDxX7oi4", "Push-Up"],
   [["overhead press", "shoulder press", "military press"], "qEwKCR5JCog", "Overhead Press"],
@@ -60,14 +61,14 @@ const EXERCISE_LIBRARY: Array<[string[], string, string]> = [
   [["tricep kickback"], "6SS6K3lAwZ8", "Tricep Kickback"],
 
   // Pull — back / biceps
-  [["chin up", "chin-up"], "brhRXlOhkAM", "Chin-Up"],
+  [["chin up", "chin-up"], "e1YSApl-QcM", "Chin-Up"],
   [["pull up", "pull-up", "pullup"], "eGo4IYlbE5g", "Pull-Up"],
   [["lat pulldown"], "CAwf7n6Luuc", "Lat Pulldown"],
   [["seated row"], "GZbfZ033f74", "Seated Cable Row"],
   [["dumbbell row", "one arm row", "single arm row"], "pYcpY20QaE8", "Dumbbell Row"],
   [["bent over row", "barbell row", "row"], "FWJR5Ve8bnQ", "Bent-Over Row"],
   [["face pull"], "rep-qVOkqgk", "Face Pull"],
-  [["shrug"], "cJRVVL7dcs4", "Shrug"],
+  [["shrug"], "_doHpa0pTSI", "Shrug"],
   [["hammer curl"], "zC3nLlEvin4", "Hammer Curl"],
   [["preacher curl"], "fIWP-FRFNU0", "Preacher Curl"],
   [["bicep curl", "biceps curl", "curl"], "ykJmrZ5v0Oo", "Bicep Curl"],
@@ -76,14 +77,14 @@ const EXERCISE_LIBRARY: Array<[string[], string, string]> = [
   [["side plank"], "K2VljzCC16g", "Side Plank"],
   [["plank"], "pSHjTRCQxIw", "Plank"],
   [["bicycle crunch"], "9FGilxCbdz8", "Bicycle Crunch"],
-  [["reverse crunch"], "hyvJgqFhbSk", "Reverse Crunch"],
+  [["reverse crunch"], "ewrE2xDXClU", "Reverse Crunch"],
   [["crunch"], "Xyd_fa5zoEU", "Crunch"],
   [["sit up", "situp", "sit-up"], "1fbU_MkV7NE", "Sit-Up"],
   [["leg raise", "leg lift"], "JB2oyawG9KI", "Leg Raise"],
   [["russian twist"], "wkD8rjkodUI", "Russian Twist"],
   [["mountain climber"], "nmwgirgXLYM", "Mountain Climber"],
-  [["v up", "v-up"], "iP_iPZDgVWs", "V-Up"],
-  [["flutter kick"], "eEg-3fEJlMs", "Flutter Kick"],
+  [["v up", "v-up"], "zDkDAET3GUA", "V-Up"],
+  [["flutter kick"], "Cz6iXfmgtiw", "Flutter Kick"],
   [["hollow hold", "hollow body"], "LlDNef_Ztsc", "Hollow Hold"],
   [["superman"], "cc6UVRS7PW4", "Superman"],
   [["dead bug", "deadbug"], "4XLEnwUr1d8", "Dead Bug"],
@@ -93,24 +94,24 @@ const EXERCISE_LIBRARY: Array<[string[], string, string]> = [
   [["burpee"], "dZgVxmf6jkA", "Burpee"],
   [["jumping jack"], "c4DAnQ6DtF8", "Jumping Jacks"],
   [["high knee"], "oDdkytliOqE", "High Knees"],
-  [["butt kick"], "hE-JVMhqNIw", "Butt Kicks"],
+  [["butt kick"], "lVZi-AwxLPo", "Butt Kicks"],
   [["jump rope", "skipping"], "1BZM2Vre5oc", "Jump Rope"],
   [["box jump"], "52r_Ul5k03g", "Box Jump"],
   [["kettlebell swing"], "YSxHifyI6s8", "Kettlebell Swing"],
-  [["skater"], "2Lf6c-nCPP0", "Skater Jump"],
+  [["skater"], "qM5jviFhw9U", "Skater Jump"],
   [["sprint", "running"], "brFHyOtTwH4", "Sprint"],
-  [["bear crawl"], "A1atsBmoM24", "Bear Crawl"],
-  [["farmer walk", "farmer carry"], "p5g7f5LxUXU", "Farmer's Walk"],
-  [["clamshell"], "aiJcSlmSl20", "Clamshell"],
-  [["fire hydrant"], "G6-jSVfeSpM", "Fire Hydrant"],
+  [["bear crawl"], "BFruv1uM_mQ", "Bear Crawl"],
+  [["farmer walk", "farmer carry"], "4d-4gKn_lKk", "Farmer's Walk"],
+  [["clamshell"], "gFyIjunfbbg", "Clamshell"],
+  [["fire hydrant"], "IRkRgk2Gc1E", "Fire Hydrant"],
 
   // Yoga / mobility
-  [["downward dog"], "5MyN1YFdt8M", "Downward Dog"],
-  [["child pose", "childs pose", "child's pose"], "kH_fs8fjBmE", "Child's Pose"],
-  [["cobra pose", "cobra stretch"], "1PrEuj0EbbY", "Cobra Pose"],
+  [["downward dog"], "T9ZA30LL-kY", "Downward Dog"],
+  [["child pose", "childs pose", "child's pose"], "kH12QrSGedM", "Child's Pose"],
+  [["cobra pose", "cobra stretch"], "k48O2CxvZ3o", "Cobra Pose"],
   [["cat cow", "cat-cow"], "kqnua4rHVVA", "Cat-Cow"],
-  [["pigeon pose"], "HdT6yBjBmI4", "Pigeon Pose"],
-  [["warrior"], "Mn6RSIRCV3w", "Warrior Pose"],
+  [["pigeon pose"], "AI5A1PRYX7E", "Pigeon Pose"],
+  [["warrior"], "O0Ej3q3QRbo", "Warrior Pose"],
 ];
 
 // Generic fallback — proper-form full-body demo.
