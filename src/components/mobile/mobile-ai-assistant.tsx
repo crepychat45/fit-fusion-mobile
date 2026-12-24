@@ -43,8 +43,8 @@ interface MobileAIAssistantProps {
   onClose: () => void;
 }
 
-type Model = "google/gemini-3.8-flash" | "google/gemini-3.1-pro-preview" | "openai/gpt-5-mini";
-const MODEL_CYCLE: Model[] = ["google/gemini-3.8-flash", "google/gemini-3.1-pro-preview", "openai/gpt-5-mini"];
+type Model = "google/gemini-3.8-flash" | "google/gemini-3.1-pro-preview" | "openai/gpt-6-luna";
+const MODEL_CYCLE: Model[] = ["google/gemini-3.8-flash", "google/gemini-3.1-pro-preview", "openai/gpt-6-luna"];
 type Coach = "balanced" | "strength" | "nutrition" | "recovery";
 
 const STORAGE_KEY = "fitfusion-mobile-coach-history";
@@ -207,7 +207,6 @@ export function MobileAIAssistant({ isOpen, onClose }: MobileAIAssistantProps) {
         if (!token) throw new Error("Please sign in to use the AI Coach.");
 
         const payload = [
-          { role: "system", content: COACH_PRESETS[prefs.coach].primer },
           ...nextMessages.slice(-16).map((m) => ({ role: m.role, content: m.content })),
         ];
 
@@ -218,6 +217,7 @@ export function MobileAIAssistant({ isOpen, onClose }: MobileAIAssistantProps) {
           body: JSON.stringify({
             messages: payload,
             model: prefs.model,
+            coach: prefs.coach,
             language: (typeof navigator !== "undefined" ? navigator.language : "en") || "en",
           }),
         });
@@ -247,21 +247,15 @@ export function MobileAIAssistant({ isOpen, onClose }: MobileAIAssistantProps) {
             if (!trimmed.startsWith("data:")) continue;
             const data = trimmed.slice(5).trim();
             if (!data || data === "[DONE]") continue;
-            try {
-              const delta = JSON.parse(data)?.choices?.[0]?.delta?.content;
-              if (typeof delta === "string" && delta) {
-                if (!firstToken) {
-                  firstToken = performance.now() - started;
-                  setLatency(Math.round(firstToken));
-                }
-                answer += delta;
-                setMessages((prev) =>
-                  prev.map((m) => (m.id === assistantId ? { ...m, content: answer } : m)),
-                );
-              }
-            } catch {
-              /* partial JSON chunk */
+            const event = safeJsonParse<{ error?: unknown; choices?: { delta?: { content?: string } }[] } | null>(data, null);
+            if (event?.error) throw new Error("The coach could not complete this response. Please try again later.");
+            const delta = event?.choices?.[0]?.delta?.content;
+            if (typeof delta === "string" && delta) {
+              if (!firstToken) { firstToken = performance.now() - started; setLatency(Math.round(firstToken)); }
+              answer += delta;
+              setMessages(prev => prev.map(m => m.id === assistantId ? { ...m, content: answer } : m));
             }
+
           }
         }
 
@@ -421,7 +415,7 @@ export function MobileAIAssistant({ isOpen, onClose }: MobileAIAssistantProps) {
                   }
                 >
                   <Zap className="mr-1 h-3 w-3" />
-                  {prefs.model.includes("gpt") ? "GPT-5 Mini" : prefs.model.includes("pro") ? "Pro (deep)" : "Flash (fast)"}
+                  {prefs.model.includes("gpt") ? "GPT-6 Luna" : prefs.model.includes("pro") ? "Pro (deep)" : "Flash (fast)"}
                 </Button>
                 <Button
                   size="sm"

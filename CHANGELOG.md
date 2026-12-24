@@ -1,6 +1,16 @@
 # FitFusion Changelog
 
-## Unreleased — Premium design and recorded training tools
+## Unreleased — Stability, video and connected tools
+- Verified 79 exercise sources and replaced 21 unavailable clips with matching embeddable demonstrations; provider availability can still change.
+- Player origin identification, authenticated iframe error messages, explicit play/pause/reload and original-video fallback; missing sources no longer try to load the app as video.
+- Current/previous 7/30/90-day recorded training comparison and opt-in Coach context preview with follow-up starters.
+- Removed fabricated Profile devices/battery levels; live browser capability status and permission/Smartwatch/account-security links in Profile and Settings.
+- Removed fabricated startup security scores, legacy anonymous AI context and unnecessary HTML prefetch.
+- Compatible package updates, matched Capacitor 8.7.2 core/platform/CLI and HTTPS-only native configuration. Native packages require a new tested native build.
+- Coach instructions are server-owned with bounded message/language/personality inputs; authenticated workout generator and private email log cleanup.
+- AI SDK streaming preserves Flash/Pro choices; retired GPT-5 Mini choice now uses its catalog replacement GPT-6 Luna.
+
+## Earlier unreleased — Premium design and recorded training tools
 - Correct file versus YouTube playback across previews, exercise demos and the player; manual load, retry and original-video fallback.
 - Removed unrelated sample films, invented instructors/ratings and false AI-video labels; moved video tools into the Videos tab for a faster workout library.
 - AI Coach workspace: streamed replies through the existing coach, four question starters, clear conversation, opt-in recorded 30-day totals and account-isolated screen state.

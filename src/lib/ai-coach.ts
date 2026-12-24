@@ -2,9 +2,6 @@ import { supabase } from "@/integrations/supabase/client";
 
 export type CoachMessage = { role: "system" | "user" | "assistant"; content: string };
 
-const PRIMER =
-  "You are FitxFusion's AI fitness coach. Answer the user's actual question accurately and concisely. Give safe, practical fitness and nutrition guidance.";
-
 /** Sends messages to the real AI coach and returns the full reply. */
 export async function askCoach(messages: CoachMessage[], onDelta?: (text: string) => void): Promise<string> {
   const { data } = await supabase.auth.getSession();
@@ -14,7 +11,7 @@ export async function askCoach(messages: CoachMessage[], onDelta?: (text: string
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      messages: [{ role: "system", content: PRIMER }, ...messages.slice(-16)],
+      messages: messages.filter(m => m.role !== "system").slice(-16),
       language: navigator.language || "en",
     }),
   });
@@ -37,15 +34,12 @@ export async function askCoach(messages: CoachMessage[], onDelta?: (text: string
       if (!t.startsWith("data:")) continue;
       const d = t.slice(5).trim();
       if (!d || d === "[DONE]") continue;
-      try {
-        const delta = JSON.parse(d)?.choices?.[0]?.delta?.content;
-        if (typeof delta === "string") {
-          answer += delta;
-          onDelta?.(answer);
-        }
-      } catch {
-        /* partial chunk */
-      }
+      let event: { error?: unknown; choices?: { delta?: { content?: unknown } }[] };
+      try { event = JSON.parse(d); } catch { continue; }
+      if (event.error) { onDelta?.(""); throw new Error("The coach could not complete this response. Please try again later."); }
+      const delta = event.choices?.[0]?.delta?.content;
+      if (typeof delta === "string") { answer += delta; onDelta?.(answer); }
+
     }
   }
   if (!answer) throw new Error("Empty response from the AI Coach.");

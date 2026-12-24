@@ -48,3 +48,5 @@
 
 - Use the shared WorkoutVideo for exercise, preview and session playback; never replace unavailable clips with unrelated samples, because browser policy and provider availability differ from a failed video file.
 - Keep coach workspace requests on askCoach and include only explicit opt-in recorded totals, resetting conversation state on identity changes, so page links never disclose private history.
+
+- Use the AI Gateway SDK in coach and workout-generation functions, with server-owned instruction/personality mappings and authenticated, bounded inputs, so caller text cannot become privileged messages or anonymous metered calls.

@@ -6,6 +6,7 @@
 - [ ] Startup: remove fabricated security/AI initialization and unnecessary resource prefetch
 - [ ] Compatible packages/Capacitor maintenance update, HTTPS-only native configuration
 - [ ] Regression tests, signed-in desktop/mobile checks and save changes
+- [ ] Close confirmed anonymous AI, caller-controlled instructions and email log findings; remaining wider security findings require a separately verified permissions audit
 - [ ] Personal-device Android/BLE/push checks (requires supported physical device and native build)
 
 # Video repairs and connected training tools

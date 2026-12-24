@@ -1,27 +1,24 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { streamChatCompletion, GatewayError } from "npm:@lovable.dev/ai-gateway@0.4.1";
+import type {} from "../_shared/ai-gateway/models.d.ts";
+import { workoutInputSchema } from "../_shared/coach-input.ts";
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    const body = await req.json().catch(() => ({}));
-    const goal = typeof body.goal === "string" ? body.goal.slice(0, 200) : "";
-    const duration = Number.isFinite(body.duration) ? Math.min(120, Math.max(5, body.duration)) : 30;
-    const equipment = typeof body.equipment === "string" ? body.equipment.slice(0, 200) : "none";
-    const level = ["beginner", "intermediate", "advanced"].includes(body.level) ? body.level : "beginner";
-    const focus = typeof body.focus === "string" ? body.focus.slice(0, 100) : "full body";
+    const header = req.headers.get("Authorization");
+    if (!header?.startsWith("Bearer ")) return new Response(JSON.stringify({ error: "Please sign in to generate a workout." }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    const client = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: header } } });
+    const { data, error } = await client.auth.getUser(header.slice(7));
+    if (error || !data.user) return new Response(JSON.stringify({ error: "Please sign in to generate a workout." }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    const input = workoutInputSchema.safeParse(await req.json().catch(() => null));
+    if (!input.success) return new Response(JSON.stringify({ error: "Invalid workout request." }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    const { goal, duration, equipment, level, focus } = input.data;
 
-    if (!goal) {
-      return new Response(JSON.stringify({ error: "Please describe your fitness goal." }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
-
-    const systemPrompt = `You are an expert AI fitness coach powering a free public workout generator. Produce a safe, high-quality workout in strict JSON with this schema:
+    const systemPrompt = `You are an expert AI fitness coach powering a signed-in workout generator. Produce a safe, high-quality workout in strict JSON with this schema:
 {
   "name": string,
   "summary": string,
@@ -43,44 +40,12 @@ Duration: ${duration} minutes
 Available equipment: ${equipment}
 Fitness level: ${level}`;
 
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-3.8-flash",
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: userPrompt },
-        ],
-      }),
-    });
-
-    if (!res.ok) {
-      const text = await res.text();
-      console.error("AI gateway error", res.status, text);
-      if (res.status === 429) {
-        return new Response(JSON.stringify({ error: "Too many requests. Please try again shortly." }), {
-          status: 429,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      if (res.status === 402) {
-        return new Response(JSON.stringify({ error: "AI credits exhausted. Please try again later." }), {
-          status: 402,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      return new Response(JSON.stringify({ error: "Workout generation failed.", details: text }), {
-        status: 502,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    const stream = await streamChatCompletion({ model: "google/gemini-3.8-flash", messages: [{ role: "system", content: systemPrompt }, { role: "user", content: userPrompt }] });
+    let content = "";
+    for await (const event of stream) {
+      const delta = event.choices?.[0]?.delta?.content;
+      if (typeof delta === "string") content += delta;
     }
-
-    const data = await res.json();
-    const content: string = data.choices?.[0]?.message?.content ?? "";
     const match = content.match(/\{[\s\S]*\}/);
     if (!match) throw new Error("Could not parse workout JSON from AI response");
     const workout = JSON.parse(match[0]);
@@ -89,10 +54,7 @@ Fitness level: ${level}`;
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (err) {
-    console.error("public-ai-workout-generator error:", err);
-    return new Response(
-      JSON.stringify({ error: err instanceof Error ? err.message : "Unknown error" }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-    );
+    const status = err instanceof GatewayError && err.httpStatus === 402 ? 402 : err instanceof GatewayError && err.httpStatus === 429 ? 429 : 502;
+    return new Response(JSON.stringify({ error: status === 402 ? "AI credits are unavailable." : status === 429 ? "AI is busy. Please try again shortly." : "Workout generation could not finish. Try again later." }), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   }
 });
