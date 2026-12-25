@@ -16,7 +16,7 @@ import { Sparkles, Dumbbell, Timer, Flame, Loader2, ArrowRight, Save, Play } fro
 const FAQS = [
   {
     q: "Is the AI workout generator free?",
-    a: "Yes. Our AI workout generator is completely free and does not require an account. Sign up for a free FitFusion profile to save plans and track progress.",
+    a: "You need a signed-in FitFusion account to generate and save a workout. Generation depends on available AI service credits.",
   },
   {
     q: "How does the AI workout planner build a routine?",
@@ -28,7 +28,7 @@ const FAQS = [
   },
   {
     q: "Is it safe for beginners?",
-    a: "Absolutely. Select the 'Beginner' level to receive lower-intensity movements, longer rest, and clear form instructions.",
+    a: "Choose Beginner for simpler suggestions. AI plans are general guidance, not a medical assessment; adapt them to your ability and consult a qualified professional when needed.",
   },
 ];
 
@@ -105,6 +105,7 @@ const AIWorkoutGenerator: React.FC = () => {
   }, []);
 
   const generate = async () => {
+    if (!user) { setError("Please sign in to generate a workout."); return; }
     setLoading(true);
     setError(null);
     setWorkout(null);
@@ -146,7 +147,7 @@ const AIWorkoutGenerator: React.FC = () => {
             AI Workout Generator
           </h1>
           <p className="max-w-2xl mx-auto text-muted-foreground text-lg">
-            Build a personalized workout in seconds. Our free AI workout planner creates a warmup, main routine,
+            Create a workout while signed in. The AI workout planner suggests a warmup, main routine,
             and cooldown tailored to your goal, equipment, and fitness level.
           </p>
         </section>
@@ -221,7 +222,8 @@ const AIWorkoutGenerator: React.FC = () => {
                   </Select>
                 </div>
               </div>
-              <Button onClick={generate} disabled={loading || !goal.trim() || duration < 5 || duration > 120 || !Number.isFinite(duration)} className="w-full" size="lg">
+              {!user && <div className="rounded-xl border p-3 text-sm"><p>Sign in to generate a workout. No request is sent while signed out.</p><Button variant="outline" className="mt-2" asChild><Link to="/auth">Sign in to generate</Link></Button></div>}
+              <Button onClick={generate} disabled={!user || loading || !goal.trim() || duration < 5 || duration > 120 || !Number.isFinite(duration)} className="w-full" size="lg">
                 {loading ? (
                   <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Generating…</>
                 ) : (

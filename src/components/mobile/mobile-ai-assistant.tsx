@@ -1,3 +1,4 @@
+import { boundedCoachHistory } from "@/lib/coach-history";
 import { safeJsonParse } from "@/lib/safe-storage";
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -215,7 +216,7 @@ export function MobileAIAssistant({ isOpen, onClose }: MobileAIAssistantProps) {
           signal: controller.signal,
           headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
           body: JSON.stringify({
-            messages: payload,
+            messages: boundedCoachHistory(payload),
             model: prefs.model,
             coach: prefs.coach,
             language: (typeof navigator !== "undefined" ? navigator.language : "en") || "en",

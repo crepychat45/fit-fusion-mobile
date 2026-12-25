@@ -1,3 +1,4 @@
+import { boundedCoachHistory } from "@/lib/coach-history";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -370,7 +371,7 @@ export function AdvancedChatInterface({
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ messages: history, language: (typeof navigator !== "undefined" ? navigator.language : "") || "en" }),
+        body: JSON.stringify({ messages: boundedCoachHistory(history, 20), language: (typeof navigator !== "undefined" ? navigator.language : "") || "en" }),
       });
 
       if (!response.ok || !response.body) {

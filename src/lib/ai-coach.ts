@@ -1,3 +1,4 @@
+import { boundedCoachHistory } from "./coach-history";
 import { supabase } from "@/integrations/supabase/client";
 
 export type CoachMessage = { role: "system" | "user" | "assistant"; content: string };
@@ -11,7 +12,7 @@ export async function askCoach(messages: CoachMessage[], onDelta?: (text: string
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      messages: messages.filter(m => m.role !== "system").slice(-16),
+      messages: boundedCoachHistory(messages),
       language: navigator.language || "en",
     }),
   });
