@@ -208,7 +208,7 @@ const AppContent: React.FC = () => {
           <Route path="/nutrition" element={<ProtectedRoute><P><NutritionPage /></P></ProtectedRoute>} />
           <Route path="/vault" element={<ProtectedRoute><P><VaultPage /></P></ProtectedRoute>} />
 
-          <Route path="/admin" element={<AdminPasswordGate><SuperAdminGuard><P><AdminPage /></P></SuperAdminGuard></AdminPasswordGate>} />
+          <Route path="/admin" element={<SuperAdminGuard><AdminPasswordGate><P><AdminPage /></P></AdminPasswordGate></SuperAdminGuard>} />
 
           <Route path="*" element={<P><NotFound /></P>} />
         </Routes>

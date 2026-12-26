@@ -50,3 +50,5 @@
 - Keep coach workspace requests on askCoach and include only explicit opt-in recorded totals, resetting conversation state on identity changes, so page links never disclose private history.
 
 - Use the AI Gateway SDK in coach and workout-generation functions, with server-owned instruction/personality mappings and authenticated, bounded inputs, so caller text cannot become privileged messages or anonymous metered calls.
+
+- Check the admin password only in the `admin-unlock` function against a server secret, recording a short-lived row the `is_admin*` database functions require; never gate admin access on browser storage or a password in client code.
