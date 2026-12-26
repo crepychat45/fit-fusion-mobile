@@ -85,6 +85,47 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_unlock_attempts: {
+        Row: {
+          attempts: number
+          key: string
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts: number
+          key: string
+          window_start?: string
+        }
+        Update: {
+          attempts?: number
+          key?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
+      admin_unlocks: {
+        Row: {
+          created_at: string
+          expires_at: string
+          secret_version: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          expires_at: string
+          secret_version: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          secret_version?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       analytics_events: {
         Row: {
           created_at: string
@@ -1249,6 +1290,10 @@ export type Database = {
         }[]
       }
       shares_chat_thread: { Args: { _a: string; _b: string }; Returns: boolean }
+      take_admin_unlock_attempt: {
+        Args: { _key: string; _limit: number; _window: string }
+        Returns: boolean
+      }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user" | "super_admin"
