@@ -1,13 +1,16 @@
 # December stability and selected tools upgrade
-- [ ] Video: verify existing links, replace confirmed unavailable clips with matching verified demonstrations; detect playback errors without bypassing provider restrictions
-- [ ] Device/privacy: replace simulated Profile devices with actual browser capabilities and permission/account links
-- [ ] Training/progress: recorded current-versus-previous period comparison
-- [ ] AI Coach: selectable recorded ranges, explicit context preview and follow-up tools; no automatic calls
-- [ ] Startup: remove fabricated security/AI initialization and unnecessary resource prefetch
-- [ ] Compatible packages/Capacitor maintenance update, HTTPS-only native configuration
-- [ ] Regression tests, signed-in desktop/mobile checks and save changes
-- [ ] Close confirmed anonymous AI, caller-controlled instructions and email log findings; remaining wider security findings require a separately verified permissions audit
-- [ ] Personal-device Android/BLE/push checks (requires supported physical device and native build)
+- [x] Verified 79 exercise links; replaced 21 unavailable clips with matching embeddable demonstrations; origin identification and verified iframe errors
+- [x] Replaced Profile simulated devices with observed capabilities, live connectivity and working permission/Smartwatch/security links; also available in Settings → Privacy
+- [x] Current/previous local-calendar 7/30/90-day recorded training comparison and Coach handoff
+- [x] Coach period selector, explicit shared-totals preview, three additional starters and follow-up tools; opt-in remains off by default
+- [x] Removed fabricated security/AI startup claims and unnecessary HTML prefetch
+- [x] Compatible dependency maintenance releases, matched Capacitor 8.7.2 platform/core/CLI and HTTPS-only native configuration
+- [x] Authenticated AI generator, server-owned coach roles/personality/language validation, private email log cleanup; four scan findings fixed
+- [x] Fixed review finding: long assistant replies no longer poison follow-ups; all three client histories are bounded
+- [x] 160 regression tests passed; current build OK; signed-in desktop/mobile comparisons, video controls, devices, real streamed coach reply and follow-up verified
+- [x] Anonymous generator returns 401; privileged roles and injected languages return 400; signed-out generator offers a working sign-in link
+- [ ] Full personal-device stream/audio and Android/BLE/push checks (requires supported physical device and tested native shell)
+- [ ] Wider security audit is incomplete: 20 active scan findings remain, including an admin-screen password error, disabled-role revocation, chat permissions, client-only member analytics and payment lookup access. These need scoped policy/authorization verification before being called fixed.
 
 # Video repairs and connected training tools
 - [x] Correct YouTube versus file playback, explicit start, honest failures and original-video fallback

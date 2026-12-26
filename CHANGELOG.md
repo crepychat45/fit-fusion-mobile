@@ -8,6 +8,7 @@
 - Removed fabricated startup security scores, legacy anonymous AI context and unnecessary HTML prefetch.
 - Compatible package updates, matched Capacitor 8.7.2 core/platform/CLI and HTTPS-only native configuration. Native packages require a new tested native build.
 - Coach instructions are server-owned with bounded message/language/personality inputs; authenticated workout generator and private email log cleanup.
+- Long model replies are bounded only when resending history, preserving full displayed replies and preventing failed follow-ups. Signed-out workout generation offers sign-in instead of a failing request.
 - AI SDK streaming preserves Flash/Pro choices; retired GPT-5 Mini choice now uses its catalog replacement GPT-6 Luna.
 
 ## Earlier unreleased — Premium design and recorded training tools
