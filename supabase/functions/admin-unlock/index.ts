@@ -58,7 +58,9 @@ Deno.serve(async (req) => {
     const secret = Deno.env.get("ADMIN_PANEL_PASSWORD") ?? "";
     if (secret.length < MIN_LENGTH) {
       await admin.from("admin_unlocks").delete().neq("secret_version", "");
-      return json({ error: "The admin password is not set up or is shorter than 12 characters.", code: "not_configured" }, 503);
+      // A setup state is not a crashed status request. Never disclose details
+      // about the stored secret, and never permit an unlock without it.
+      return json({ unlocked: false, configured: false, error: "Admin access needs setup. The app owner must update the admin password in Project Settings → Secrets.", code: "not_configured" }, action === "status" ? 200 : 503);
     }
     const version = await sha256(`version:${secret}`);
     // A changed password ends every unlock made with the old one.
@@ -71,7 +73,7 @@ Deno.serve(async (req) => {
         .eq("user_id", userId)
         .gt("expires_at", new Date().toISOString())
         .maybeSingle();
-      return json({ unlocked: !!data, expiresAt: data?.expires_at ?? null });
+      return json({ configured: true, unlocked: !!data, expiresAt: data?.expires_at ?? null });
     }
 
     const address = req.headers.get("cf-connecting-ip") ?? "none";

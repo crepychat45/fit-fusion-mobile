@@ -13,14 +13,14 @@ import { FunctionsHttpError } from "@supabase/supabase-js";
  * records a short-lived unlock; the database's admin permissions require that
  * unlock, so nothing stored in this browser can open the admin area.
  */
-type Reply = { unlocked?: boolean; expiresAt?: string | null; error?: string };
+type Reply = { unlocked?: boolean; configured?: boolean; code?: string; expiresAt?: string | null; error?: string };
 
 async function callUnlock(body: { action: "status" | "unlock" | "lock"; password?: string }): Promise<Reply> {
   const { data, error } = await supabase.functions.invoke("admin-unlock", { body });
   if (!error) return (data ?? {}) as Reply;
   if (error instanceof FunctionsHttpError) {
     const detail = (await error.context.json().catch(() => null)) as Reply | null;
-    return { error: detail?.error ?? "The admin password could not be checked." };
+    return { ...detail, error: detail?.error ?? "The admin password could not be checked." };
   }
   return { error: "The admin password could not be checked. Check your connection and try again." };
 }
@@ -32,8 +32,10 @@ export const AdminPasswordGate: React.FC<{ children: React.ReactNode }> = ({ chi
   const [value, setValue] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [needsSetup, setNeedsSetup] = useState(false);
 
   const apply = useCallback((reply: Reply) => {
+    setNeedsSetup(reply.configured === false || reply.code === "not_configured");
     if (reply.unlocked && reply.expiresAt) {
       setExpiresAt(reply.expiresAt);
       setState("unlocked");
@@ -41,7 +43,7 @@ export const AdminPasswordGate: React.FC<{ children: React.ReactNode }> = ({ chi
     } else {
       setExpiresAt(null);
       setState("locked");
-      if (reply.error) setError(reply.error);
+      setError(reply.error ?? "");
     }
   }, []);
 
@@ -69,13 +71,19 @@ export const AdminPasswordGate: React.FC<{ children: React.ReactNode }> = ({ chi
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (busy || !value) return;
+    if (busy || needsSetup || !value) return;
     setBusy(true);
     setError("");
     const reply = await callUnlock({ action: "unlock", password: value });
     setValue("");
     setBusy(false);
     apply(reply);
+  };
+
+  const recheck = async () => {
+    setBusy(true);
+    apply(await callUnlock({ action: "status" }));
+    setBusy(false);
   };
 
   const lock = async () => {
@@ -126,7 +134,7 @@ export const AdminPasswordGate: React.FC<{ children: React.ReactNode }> = ({ chi
         <div>
           <h1 className="text-xl font-bold">Admin Control Center</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Enter the admin password to continue. Access locks again after 30 minutes.
+            {needsSetup ? "Admin access needs setup. After the app owner updates the admin password, check again." : "Enter the admin password to continue. Access locks again after 30 minutes."}
           </p>
         </div>
         <div className="relative">
@@ -138,6 +146,7 @@ export const AdminPasswordGate: React.FC<{ children: React.ReactNode }> = ({ chi
             className="pl-9"
             placeholder="Admin password"
             aria-label="Admin password"
+            disabled={busy || needsSetup}
             value={value}
             onChange={(e) => {
               setValue(e.target.value);
@@ -146,8 +155,11 @@ export const AdminPasswordGate: React.FC<{ children: React.ReactNode }> = ({ chi
           />
         </div>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        <Button type="submit" className="w-full" disabled={busy || !value}>
+        <Button type="submit" className="w-full" disabled={busy || needsSetup || !value}>
           {busy ? "Checking…" : "Unlock"}
+        </Button>
+        <Button type="button" variant="outline" className="w-full" onClick={recheck} disabled={busy}>
+          Check again
         </Button>
         <Button type="button" variant="ghost" className="w-full" onClick={() => navigate("/")}>
           Back to app
