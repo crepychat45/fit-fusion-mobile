@@ -1,29 +1,21 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { KeyRound, Lock, ShieldCheck } from "lucide-react";
+import { Fingerprint, KeyRound, Lock, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
-import { FunctionsHttpError } from "@supabase/supabase-js";
+import { biometricSupported, callAdminUnlock, unlockWithBiometric, type AdminReply } from "@/lib/admin-unlock";
+import { AdminBiometricDialog } from "@/components/admin/admin-biometric-dialog";
 
 /**
- * Second step for the admin area. The password is checked on the server, which
- * records a short-lived unlock; the database's admin permissions require that
- * unlock, so nothing stored in this browser can open the admin area.
+ * Second step for the admin area, opened by either the admin password or a
+ * registered device biometric. Both are checked on the server, which records a
+ * short-lived unlock; the database's admin permissions require that unlock, so
+ * nothing stored in this browser can open the admin area.
  */
-type Reply = { unlocked?: boolean; configured?: boolean; code?: string; expiresAt?: string | null; error?: string };
-
-async function callUnlock(body: { action: "status" | "unlock" | "lock"; password?: string }): Promise<Reply> {
-  const { data, error } = await supabase.functions.invoke("admin-unlock", { body });
-  if (!error) return (data ?? {}) as Reply;
-  if (error instanceof FunctionsHttpError) {
-    const detail = (await error.context.json().catch(() => null)) as Reply | null;
-    return { ...detail, error: detail?.error ?? "The admin password could not be checked." };
-  }
-  return { error: "The admin password could not be checked. Check your connection and try again." };
-}
+type Reply = AdminReply;
+const callUnlock = callAdminUnlock;
 
 export const AdminPasswordGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const navigate = useNavigate();
@@ -33,9 +25,12 @@ export const AdminPasswordGate: React.FC<{ children: React.ReactNode }> = ({ chi
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [needsSetup, setNeedsSetup] = useState(false);
+  const [biometrics, setBiometrics] = useState(0);
+  const canUseBiometric = biometricSupported();
 
   const apply = useCallback((reply: Reply) => {
     setNeedsSetup(reply.configured === false || reply.code === "not_configured");
+    if (typeof reply.biometrics === "number") setBiometrics(reply.biometrics);
     if (reply.unlocked && reply.expiresAt) {
       setExpiresAt(reply.expiresAt);
       setState("unlocked");
@@ -80,6 +75,20 @@ export const AdminPasswordGate: React.FC<{ children: React.ReactNode }> = ({ chi
     apply(reply);
   };
 
+  const unlockBiometric = async () => {
+    if (busy || needsSetup) return;
+    setBusy(true);
+    setError("");
+    const reply = await unlockWithBiometric();
+    setBusy(false);
+    apply(reply);
+  };
+
+  const refreshBiometrics = async () => {
+    const reply = await callUnlock({ action: "status" });
+    if (typeof reply.biometrics === "number") setBiometrics(reply.biometrics);
+  };
+
   const recheck = async () => {
     setBusy(true);
     apply(await callUnlock({ action: "status" }));
@@ -110,8 +119,9 @@ export const AdminPasswordGate: React.FC<{ children: React.ReactNode }> = ({ chi
   if (state === "unlocked") {
     return (
       <>
-        <div className="flex items-center justify-end gap-2 bg-background px-4 pt-3">
+        <div className="flex flex-wrap items-center justify-end gap-2 bg-background px-4 pt-3">
           {error && <p className="text-sm text-destructive">{error}</p>}
+          <AdminBiometricDialog onChanged={refreshBiometrics} />
           <Button type="button" variant="outline" size="sm" onClick={lock} disabled={busy}>
             <Lock className="mr-2 h-4 w-4" />
             Lock admin
@@ -134,7 +144,7 @@ export const AdminPasswordGate: React.FC<{ children: React.ReactNode }> = ({ chi
         <div>
           <h1 className="text-xl font-bold">Admin Control Center</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {needsSetup ? "Admin access needs setup. After the app owner updates the admin password, check again." : "Enter the admin password to continue. Access locks again after 30 minutes."}
+            {needsSetup ? "Admin access needs setup. After the app owner updates the admin password, check again." : "Unlock with the admin password or this device's biometric. Access locks again after 30 minutes."}
           </p>
         </div>
         <div className="relative">
@@ -156,8 +166,22 @@ export const AdminPasswordGate: React.FC<{ children: React.ReactNode }> = ({ chi
         </div>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <Button type="submit" className="w-full" disabled={busy || needsSetup || !value}>
-          {busy ? "Checking…" : "Unlock"}
+          {busy ? "Checking…" : "Unlock with password"}
         </Button>
+        <div className="flex items-center gap-3 text-xs text-muted-foreground" aria-hidden>
+          <span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" />
+        </div>
+        <Button type="button" variant="secondary" className="w-full" onClick={unlockBiometric} disabled={busy || needsSetup || !canUseBiometric || biometrics === 0}>
+          <Fingerprint className="mr-2 h-4 w-4" />
+          Unlock with biometrics
+        </Button>
+        {!needsSetup && (!canUseBiometric || biometrics === 0) && (
+          <p className="text-xs text-muted-foreground">
+            {!canUseBiometric
+              ? "This browser does not support biometric unlock."
+              : "No biometric is registered for this site yet. Unlock with the password once, then choose Biometric unlock → Register this device."}
+          </p>
+        )}
         <Button type="button" variant="outline" className="w-full" onClick={recheck} disabled={busy}>
           Check again
         </Button>

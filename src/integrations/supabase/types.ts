@@ -85,6 +85,77 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_passkey_challenges: {
+        Row: {
+          challenge: string
+          expires_at: string
+          kind: string
+          origin: string
+          rp_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          challenge: string
+          expires_at: string
+          kind: string
+          origin: string
+          rp_id: string
+          user_id: string
+        }
+        Update: {
+          challenge?: string
+          expires_at?: string
+          kind?: string
+          origin?: string
+          rp_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      admin_passkeys: {
+        Row: {
+          counter: number
+          created_at: string
+          credential_id: string
+          id: string
+          label: string
+          last_used_at: string | null
+          public_key: string
+          rp_id: string
+          secret_version: string
+          transports: string[]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          counter?: number
+          created_at?: string
+          credential_id: string
+          id?: string
+          label: string
+          last_used_at?: string | null
+          public_key: string
+          rp_id: string
+          secret_version: string
+          transports?: string[]
+          user_id: string
+        }
+        Update: {
+          counter?: number
+          created_at?: string
+          credential_id?: string
+          id?: string
+          label?: string
+          last_used_at?: string | null
+          public_key?: string
+          rp_id?: string
+          secret_version?: string
+          transports?: string[]
+          user_id?: string
+        }
+        Relationships: []
+      }
       admin_unlock_attempts: {
         Row: {
           attempts: number

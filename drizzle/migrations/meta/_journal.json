@@ -50,6 +50,13 @@
       "when": 1798250568990,
       "tag": "0006_admin_step_up_unlock",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798362024966,
+      "tag": "0007_admin_biometric_unlock",
+      "breakpoints": true
     }
   ]
 }
