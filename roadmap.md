@@ -1,3 +1,10 @@
+# Admin biometrics and rose glass upgrade
+- [x] Server-verified WebAuthn registration/unlock, administrator-only keys and single-use challenges
+- [x] Two unlock methods and registered-device management
+- [x] Optional Rose Quartz and Twilight Rose palettes across shared surfaces
+- [x] Regression checks, signed-in desktop/mobile rose designs across Settings/Workouts/Admin; review clean. Current preview account correctly denied admin unlock.
+- [ ] Physical-device biometric verification (requires supported device)
+
 # December stability and selected tools upgrade
 - [x] Verified 79 exercise links; replaced 21 unavailable clips with matching embeddable demonstrations; origin identification and verified iframe errors
 - [x] Replaced Profile simulated devices with observed capabilities, live connectivity and working permission/Smartwatch/security links; also available in Settings → Privacy

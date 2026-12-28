@@ -5,7 +5,7 @@ describe("design style", () => {
   beforeEach(() => { localStorage.clear(); resetDesignPrefsCache(); document.documentElement.className = ""; });
 
   it("offers the four glass designs and rejects unknown ones", () => {
-    for (const style of ["liquid", "forest", "premium", "velvet"]) expect(sanitizeDesignPrefs({ style }).style).toBe(style);
+    for (const style of ["liquid", "forest", "premium", "velvet", "rose", "twilight"]) expect(sanitizeDesignPrefs({ style }).style).toBe(style);
     expect(sanitizeDesignPrefs({ style: "neon", animations: "yes" })).toEqual(DEFAULT_DESIGN_PREFS);
   });
 

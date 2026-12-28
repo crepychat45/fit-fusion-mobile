@@ -1542,3 +1542,48 @@ html.ff-reduce-motion body::before { animation: none !important; }
    the header's on-primary text, so recorded numbers remain readable. */
 html[data-design]:not([data-design="standard"]) .card-premium { color: hsl(var(--card-foreground)); }
 html[data-design]:not([data-design="standard"]) .card-premium [class*="text-primary-foreground"] { color: hsl(var(--card-foreground) / 0.8); }
+
+/* Rose glass palettes retain their intended contrast in either OS theme. */
+html[data-design="rose"], html.dark[data-design="rose"] {
+  --background: 340 55% 96%; --foreground: 327 34% 16%;
+  --card: 340 65% 99%; --card-foreground: 327 34% 16%;
+  --popover: 340 60% 98%; --popover-foreground: 327 34% 16%;
+  --muted: 339 35% 90%; --muted-foreground: 325 19% 36%;
+  --secondary: 335 40% 91%; --secondary-foreground: 327 34% 20%;
+  --accent: 336 54% 90%; --accent-foreground: 327 34% 20%;
+  --border: 335 34% 81%; --input: 335 34% 81%;
+  --primary: 334 66% 36% !important; --primary-foreground: 0 0% 100%;
+  --ring: 334 66% 36% !important; --primary-glow: 335 74% 72%; --primary-dark: 334 66% 28%;
+  --design-wash-a: 333 82% 77%; --design-wash-b: 38 88% 70%;
+  --sidebar-background: 340 55% 96%; --sidebar-foreground: 327 34% 16%;
+  --sidebar-primary: 334 66% 36% !important; --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 336 54% 90%; --sidebar-accent-foreground: 327 34% 20%; --sidebar-border: 335 34% 81%;
+}
+html[data-design="twilight"], html.dark[data-design="twilight"] {
+  --background: 285 36% 7%; --foreground: 320 32% 96%;
+  --card: 288 30% 13%; --card-foreground: 320 32% 96%;
+  --popover: 288 30% 13%; --popover-foreground: 320 32% 96%;
+  --muted: 288 24% 20%; --muted-foreground: 315 22% 76%;
+  --secondary: 290 25% 21%; --secondary-foreground: 320 32% 96%;
+  --accent: 307 34% 23%; --accent-foreground: 320 32% 96%;
+  --border: 307 35% 33%; --input: 307 35% 33%;
+  --primary: 324 87% 76% !important; --primary-foreground: 290 42% 10%;
+  --ring: 324 87% 76% !important; --primary-glow: 277 88% 74%; --primary-dark: 324 75% 65%;
+  --design-wash-a: 322 90% 57%; --design-wash-b: 272 91% 62%;
+  --sidebar-background: 285 36% 7%; --sidebar-foreground: 320 32% 96%;
+  --sidebar-primary: 324 87% 76% !important; --sidebar-primary-foreground: 290 42% 10%;
+  --sidebar-accent: 307 34% 23%; --sidebar-accent-foreground: 320 32% 96%; --sidebar-border: 307 35% 33%;
+}
+html:is([data-design="rose"], [data-design="twilight"]) :is(.card-premium, .liquid-glass, .liquid-glass-strong, .liquid-glass-subtle) {
+  background: hsl(var(--card) / 0.72);
+  color: hsl(var(--card-foreground));
+  border: 1px solid hsl(var(--primary) / 0.2);
+  backdrop-filter: blur(16px) saturate(1.5);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  box-shadow: inset 0 1px 0 hsl(var(--foreground) / 0.09), inset 0 -1px 0 hsl(var(--primary) / 0.06), 0 12px 35px hsl(var(--primary) / 0.07);
+}
+html:is([data-design="rose"], [data-design="twilight"])[data-glass-blur="off"] :is(.card-premium, .liquid-glass, .liquid-glass-strong, .liquid-glass-subtle) {
+  backdrop-filter: none; -webkit-backdrop-filter: none; background: hsl(var(--card) / 0.96);
+}
+.design-swatch[data-design-swatch="rose"] { background: linear-gradient(135deg, hsl(340 75% 92%), hsl(335 80% 77%), hsl(38 85% 83%)); }
+.design-swatch[data-design-swatch="twilight"] { background: linear-gradient(135deg, hsl(285 36% 7%), hsl(280 65% 28%), hsl(324 75% 51%)); }

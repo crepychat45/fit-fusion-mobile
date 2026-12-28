@@ -52,3 +52,5 @@
 - Use the AI Gateway SDK in coach and workout-generation functions, with server-owned instruction/personality mappings and authenticated, bounded inputs, so caller text cannot become privileged messages or anonymous metered calls.
 
 - Check the admin password only in the `admin-unlock` function against a server secret, recording a short-lived row the `is_admin*` database functions require; never gate admin access on browser storage or a password in client code.
+
+- Verify admin biometric registration and assertions through WebAuthn in admin-unlock with account/site-bound, single-use challenges; registration requires an active admin unlock and keys invalidate with the admin password, preventing client-only biometric bypasses.

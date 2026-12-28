@@ -9,6 +9,8 @@ export const DESIGN_STYLES = [
   { id: "liquid", name: "Liquid Glass", description: "Cool aqua tones on clear, frosted surfaces." },
   { id: "forest", name: "Forest Glass", description: "Deep greens with soft, natural glass." },
   { id: "premium", name: "Premium Liquid Glass", description: "Rich violet glass with a brighter sheen." },
+  { id: "rose", name: "Rose Quartz Glass", description: "Light blush glass, warm gold glow and crisp dark text." },
+  { id: "twilight", name: "Twilight Rose Glass", description: "Midnight violet glass, rose light and crisp bright text." },
   { id: "velvet", name: "Red Velvet Glass", description: "Warm crimson tones on smoked glass." },
 ] as const;
 
