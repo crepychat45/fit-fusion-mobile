@@ -20,6 +20,15 @@ export function DesignStylePanel() {
         <CardDescription>Pick a look. It changes every page straight away, works in light and dark mode, and is saved to your account.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
+        <div className="glass-preview rounded-2xl border p-4 sm:p-5" aria-label="Glass design preview">
+          <span className="text-xs font-semibold uppercase tracking-widest text-primary">Live preview</span>
+          <p className="mt-2 text-lg font-semibold text-card-foreground">Clear text. A softer glass finish.</p>
+          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Frosted cards, subtle reflections and gentle motion follow your chosen design across the app.</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <span className="rounded-full border border-border bg-card/90 px-3 py-1 text-xs font-medium text-card-foreground">{DESIGN_STYLES.find(style => style.id === prefs.style)?.name}</span>
+            <span className="rounded-full border border-border bg-card/90 px-3 py-1 text-xs text-muted-foreground">{prefs.animations ? "Motion on" : "Still interface"}</span>
+          </div>
+        </div>
         <div role="status" aria-label="Design sync status" className="text-xs text-muted-foreground">
           {sync === "saved" ? "Saved to your account · other devices update live" : sync === "saving" ? "Saving to your account…" : sync === "loading" ? "Loading your account design…" : sync === "signed-out" ? "Saved on this device · sign in to sync" : "Applied on this device. Account sync failed."}
           {sync === "error" && <Button variant="ghost" size="sm" onClick={retry}>Retry design sync</Button>}

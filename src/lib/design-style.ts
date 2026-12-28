@@ -7,6 +7,7 @@ export const DESIGN_EVENT = "fitfusion-design-style";
 export const DESIGN_STYLES = [
   { id: "standard", name: "Standard", description: "The default FitXFusion look. Your accent colour applies here." },
   { id: "liquid", name: "Liquid Glass", description: "Cool aqua tones on clear, frosted surfaces." },
+  { id: "opal", name: "Opal Glass", description: "Pearlescent blue and lilac glass with clear, high-contrast text." },
   { id: "forest", name: "Forest Glass", description: "Deep greens with soft, natural glass." },
   { id: "premium", name: "Premium Liquid Glass", description: "Rich violet glass with a brighter sheen." },
   { id: "rose", name: "Rose Quartz Glass", description: "Light blush glass, warm gold glow and crisp dark text." },

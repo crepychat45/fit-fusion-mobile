@@ -1541,7 +1541,7 @@ html.ff-reduce-motion body::before { animation: none !important; }
 /* Glass cards can sit inside a coloured page header: use card text, not
    the header's on-primary text, so recorded numbers remain readable. */
 html[data-design]:not([data-design="standard"]) .card-premium { color: hsl(var(--card-foreground)); }
-html[data-design]:not([data-design="standard"]) .card-premium [class*="text-primary-foreground"] { color: hsl(var(--card-foreground) / 0.8); }
+html[data-design]:not([data-design="standard"]) .card-premium [class*="text-primary-foreground"]:not(button):not(a):not([class*="bg-primary"]) { color: hsl(var(--card-foreground)); }
 
 /* Rose glass palettes retain their intended contrast in either OS theme. */
 html[data-design="rose"], html.dark[data-design="rose"] {
@@ -1587,3 +1587,71 @@ html:is([data-design="rose"], [data-design="twilight"])[data-glass-blur="off"] :
 }
 .design-swatch[data-design-swatch="rose"] { background: linear-gradient(135deg, hsl(340 75% 92%), hsl(335 80% 77%), hsl(38 85% 83%)); }
 .design-swatch[data-design-swatch="twilight"] { background: linear-gradient(135deg, hsl(285 36% 7%), hsl(280 65% 28%), hsl(324 75% 51%)); }
+
+/* Opal: a quiet, pearlescent surface, without moving light over the text. */
+html[data-design="opal"] {
+  --background: 222 45% 97%; --foreground: 230 32% 15%;
+  --card: 220 65% 99%; --card-foreground: 230 32% 15%;
+  --popover: 220 65% 99%; --popover-foreground: 230 32% 15%;
+  --muted: 226 32% 91%; --muted-foreground: 230 18% 38%;
+  --secondary: 226 32% 91%; --secondary-foreground: 230 32% 20%;
+  --accent: 247 40% 93%; --accent-foreground: 247 42% 30%;
+  --border: 229 28% 80%; --input: 229 28% 80%;
+  --primary: 238 60% 40% !important; --primary-foreground: 0 0% 100%;
+  --primary-dark: 238 60% 32%; --primary-glow: 195 76% 66%; --ring: 238 60% 40% !important;
+  --design-wash-a: 195 76% 72%; --design-wash-b: 264 70% 80%;
+  --sidebar-primary: 238 60% 40% !important;
+}
+html.dark[data-design="opal"] {
+  --background: 231 32% 8%; --foreground: 220 38% 96%;
+  --card: 231 28% 13%; --card-foreground: 220 38% 96%;
+  --popover: 231 28% 13%; --popover-foreground: 220 38% 96%;
+  --muted: 231 22% 21%; --muted-foreground: 225 23% 75%;
+  --secondary: 231 22% 21%; --secondary-foreground: 220 38% 96%;
+  --accent: 246 28% 25%; --accent-foreground: 245 55% 88%;
+  --border: 231 25% 32%; --input: 231 25% 32%;
+  --primary: 226 90% 79% !important; --primary-foreground: 231 42% 12%;
+  --primary-dark: 226 70% 65%; --ring: 226 90% 79% !important;
+  --sidebar-primary: 226 90% 79% !important;
+}
+.design-swatch[data-design-swatch="opal"] { background: linear-gradient(135deg, hsl(195 76% 85%), hsl(230 55% 96%), hsl(264 70% 82%)); }
+
+@layer components {
+  .glass-preview {
+    color: hsl(var(--card-foreground));
+    background: linear-gradient(125deg, hsl(var(--card) / 0.94), hsl(var(--accent) / 0.72));
+    border-color: hsl(var(--primary) / 0.2);
+    box-shadow: var(--shadow-card), var(--card-edge);
+  }
+  .glass-card-enter { animation: glass-card-enter 320ms ease-out backwards; }
+}
+@keyframes glass-card-enter { from { opacity: 0.45; } to { opacity: 1; } }
+
+/* Readability first: denser glass keeps the ambient wash behind the content. */
+html[data-design]:not([data-design="standard"]) :is(.card-premium, .liquid-glass, .liquid-glass-strong, .liquid-glass-subtle) {
+  background: linear-gradient(145deg, hsl(var(--card) / 0.93), hsl(var(--card) / 0.84));
+  color: hsl(var(--card-foreground));
+  border-color: hsl(var(--primary) / 0.18);
+  box-shadow: var(--shadow-card), var(--card-edge), inset 0 -1px 0 hsl(var(--primary) / 0.05);
+  -webkit-backdrop-filter: blur(16px) saturate(1.25);
+  backdrop-filter: blur(16px) saturate(1.25);
+  transition: box-shadow 220ms ease, border-color 220ms ease, transform 220ms ease;
+}
+html[data-glass-blur="off"] :is(.card-premium, .liquid-glass, .liquid-glass-strong, .liquid-glass-subtle) {
+  -webkit-backdrop-filter: none; backdrop-filter: none; background: hsl(var(--card) / 0.97);
+}
+@media (hover: hover) and (pointer: fine) {
+  .card-premium:hover { border-color: hsl(var(--primary) / 0.32); }
+}
+@media (hover: none) {
+  .liquid-glass:hover, .card-lift:active { transform: none; }
+}
+html.ff-reduce-motion .glass-card-enter { animation: none; }
+html.ff-reduce-motion :is(.card-lift, .liquid-glass):is(:hover, :active) { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .glass-card-enter { animation: none; }
+  .liquid-glass:hover { transform: none; }
+}
+@supports not (backdrop-filter: blur(16px)) {
+  html[data-design] :is(.card-premium, .liquid-glass, .liquid-glass-strong, .liquid-glass-subtle) { background: hsl(var(--card)); }
+}
