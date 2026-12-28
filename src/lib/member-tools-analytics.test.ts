@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { exerciseCoverage, filterMemberHistory, memberCsv, memberReview, repeatReview } from "./member-analytics";
-import type { WorkoutSessionRecord } from "./workout-history";
+import { exerciseCoverage, filterMemberHistory, memberCsv, memberReview, repeatReview } from "../../supabase/functions/member-tools/analytics.ts";
+import type { MemberSession as WorkoutSessionRecord } from "../../supabase/functions/member-tools/analytics.ts";
 const now = new Date(2026, 10, 10, 12);
 const session = (id: string, date: Date, durationSec: number, status: "completed" | "abandoned" = "completed"): WorkoutSessionRecord => ({ id, workoutId: "w", workoutTitle: "Strength", startedAt: date.toISOString(), completedAt: date.toISOString(), durationSec, exercisesCompleted: ["a"], totalExercises: 1, status });
 describe("recorded member analytics", () => {
@@ -59,5 +59,15 @@ describe("member training details", () => {
   it("counts an exercise only once per completed session", () => {
     const records = [{ ...session("one", now, 600), exercisesCompleted: ["squat", "squat", "push", ""] }, { ...session("two", now, 600), exercisesCompleted: ["squat"] }, session("skip", now, 600, "abandoned")];
     expect(exerciseCoverage(records)).toEqual([{ id: "squat", sessions: 2 }, { id: "push", sessions: 1 }]);
+  });
+});
+
+describe("member calendar days on the server", () => {
+  it("uses the member's time zone offset, not the server's", () => {
+    // 20:30 UTC on Nov 9 is already Nov 10 in India (offset -330).
+    const record = { id: "late", workoutId: "w", workoutTitle: "Strength", startedAt: "2026-11-09T20:30:00Z", completedAt: "2026-11-09T20:30:00Z", durationSec: 600, exercisesCompleted: [], totalExercises: 1, status: "completed" };
+    const at = new Date("2026-11-10T06:00:00Z");
+    expect(memberReview([record], 1, at, -330).sessions).toHaveLength(1);
+    expect(memberReview([record], 1, at, 0).sessions).toHaveLength(0);
   });
 });

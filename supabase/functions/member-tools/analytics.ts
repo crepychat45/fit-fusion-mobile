@@ -1,18 +1,34 @@
-import { dayKey, type WorkoutSessionRecord } from "./workout-history";
+// Paid member analysis. Runs only on the server, after the membership is verified there.
+export interface MemberSession {
+  id: string;
+  workoutId: string;
+  workoutTitle: string;
+  startedAt: string;
+  completedAt: string;
+  durationSec: number;
+  exercisesCompleted: string[];
+  totalExercises: number;
+  status: string;
+  notes?: string;
+}
+type WorkoutSessionRecord = MemberSession;
+const DAY = 86_400_000;
 
-export function memberReview(records: WorkoutSessionRecord[], days: number, now = new Date()) {
-  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  start.setDate(start.getDate() - days + 1);
-  const previous = new Date(start);
-  previous.setDate(previous.getDate() - days);
+/** `offsetMin` is the member's `Date#getTimezoneOffset()`, so periods follow their local calendar days. */
+export function memberReview(records: MemberSession[], days: number, now = new Date(), offsetMin = now.getTimezoneOffset()) {
+  const local = (ms: number) => ms - offsetMin * 60_000;
+  const at = (s: MemberSession) => local(Date.parse(s.completedAt));
+  const today = Math.floor(local(now.getTime()) / DAY) * DAY;
+  const start = today - (days - 1) * DAY;
+  const previous = start - days * DAY;
   const valid = records.filter(s => s.status === "completed" && Number.isFinite(s.durationSec) && s.durationSec >= 0 && Date.parse(s.completedAt) <= now.getTime());
-  const current = valid.filter(s => Date.parse(s.completedAt) >= start.getTime()).sort((a, b) => Date.parse(b.completedAt) - Date.parse(a.completedAt));
-  const before = valid.filter(s => Date.parse(s.completedAt) >= previous.getTime() && Date.parse(s.completedAt) < start.getTime());
-  const minutes = (sessions: WorkoutSessionRecord[]) => Math.round(sessions.reduce((sum, s) => sum + s.durationSec, 0) / 60);
+  const current = valid.filter(s => at(s) >= start).sort((a, b) => Date.parse(b.completedAt) - Date.parse(a.completedAt));
+  const before = valid.filter(s => at(s) >= previous && at(s) < start);
+  const minutes = (sessions: MemberSession[]) => Math.round(sessions.reduce((sum, s) => sum + s.durationSec, 0) / 60);
   const mix = new Map<string, { title: string; count: number; seconds: number }>();
   const timeline: { id: string; title: string; minutes: number; date: string }[] = [];
   // Older completed sessions establish the real personal best before this range.
-  let best = valid.filter(s => Date.parse(s.completedAt) < start.getTime()).reduce((max, s) => Math.max(max, s.durationSec), 0);
+  let best = valid.filter(s => at(s) < start).reduce((max, s) => Math.max(max, s.durationSec), 0);
   for (const session of [...current].reverse()) {
     if (session.durationSec > best) {
       best = session.durationSec;
@@ -23,17 +39,17 @@ export function memberReview(records: WorkoutSessionRecord[], days: number, now 
     entry.seconds += session.durationSec;
     mix.set(session.workoutId, entry);
   }
-  const week = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  week.setDate(week.getDate() - (week.getDay() + 6) % 7);
+  const weekday = (ms: number) => (new Date(ms).getUTCDay() + 6) % 7;
+  const week = today - weekday(today) * DAY;
   const weekdays = Array.from({ length: 7 }, (_, index) => ({ day: index, sessions: 0, seconds: 0 }));
   for (const session of current) {
-    const entry = weekdays[(new Date(session.completedAt).getDay() + 6) % 7];
+    const entry = weekdays[weekday(at(session))];
     if (entry) { entry.sessions++; entry.seconds += session.durationSec; }
   }
   return {
     sessions: current, minutes: minutes(current), previousCount: before.length, previousMinutes: minutes(before),
-    activeDays: new Set(current.map(s => dayKey(new Date(s.completedAt)))).size,
-    thisWeek: valid.filter(s => Date.parse(s.completedAt) >= week.getTime()).length,
+    activeDays: new Set(current.map(s => Math.floor(at(s) / DAY))).size,
+    thisWeek: valid.filter(s => at(s) >= week).length,
     mix: [...mix.values()].sort((a, b) => b.count - a.count), timeline, weekdays,
     averageMinutes: current.length ? Math.round(current.reduce((sum, s) => sum + s.durationSec, 0) / current.length / 60) : 0,
     longestMinutes: current.length ? Math.round(Math.max(...current.map(s => s.durationSec)) / 60) : 0,

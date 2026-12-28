@@ -33,13 +33,17 @@ Deno.serve(async (req) => {
     if (!parsed.success) return json({ error: parsed.error.flatten().fieldErrors }, 400);
     const { title, body, url: link, target } = parsed.data;
 
+    // A disabled account cannot send anything, to itself or to others.
+    const { data: profile } = await admin.from("profiles").select("is_disabled").eq("user_id", u.user.id).maybeSingle();
+    if (profile?.is_disabled) return json({ error: "This account is disabled" }, 403);
+
     if (target === "all") {
-      const { data: roles } = await admin
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", u.user.id)
-        .in("role", ["admin", "super_admin"]);
-      if (!roles?.length) return json({ error: "Admins only" }, 403);
+      // Same rule as the database: admin role, active admin unlock, not disabled.
+      const anon = Deno.env.get("SUPABASE_ANON_KEY");
+      if (!anon) return json({ error: "Admins only" }, 403);
+      const asCaller = createClient(url, anon, { global: { headers: { Authorization: `Bearer ${token}` } } });
+      const { data: allowed, error: roleError } = await asCaller.rpc("is_admin_or_super");
+      if (roleError || allowed !== true) return json({ error: "Admins only. Unlock the Admin panel and try again." }, 403);
     }
 
     let q = admin.from("push_subscriptions").select("id, endpoint, p256dh, auth_key");

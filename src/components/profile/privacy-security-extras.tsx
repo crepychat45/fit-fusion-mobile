@@ -365,7 +365,7 @@ export function PrivacySecurityExtras({ userEmail }: { userEmail?: string }) {
           <CardTitle className="flex items-center gap-2 text-base">
             <Lock className="h-4 w-4 text-primary" /> App Lock & PIN
           </CardTitle>
-          <CardDescription>Require a PIN or biometrics before FitFusion opens.</CardDescription>
+          <CardDescription>Require a PIN or biometrics before FitFusion opens on this device. This is a privacy screen for a shared or unattended device; your account itself stays protected by your sign-in.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-2">
           {!pinSet ? (

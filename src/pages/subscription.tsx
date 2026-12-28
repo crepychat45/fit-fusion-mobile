@@ -82,7 +82,7 @@ export default function SubscriptionPage() {
             <Button onClick={() => setTab("members")}><Sparkles className="mr-2 h-4 w-4" />Open member tools</Button><p className="text-sm text-muted-foreground">Billing changes are unavailable while the payment service is disconnected. Your verified, already-paid access remains valid until expiry.</p><Button variant="outline" asChild><Link to="/help"><ExternalLink className="mr-2 h-4 w-4" />Billing help</Link></Button>
           </> : <div className="py-8"><h3 className="font-semibold">No verified active Premium plan</h3><p className="mt-2 text-sm text-muted-foreground">Your free workouts and progress tools are still available.</p><Button className="mt-4" variant="outline" onClick={() => setTab("plans")}>View plans</Button></div>}
         </TabsContent>
-        {isPremium && plan && userId && <TabsContent value="members" className="mt-6"><Suspense fallback={<p role="status" className="py-6 text-muted-foreground">Loading member tools…</p>}><MemberTools plan={plan} userId={userId} /></Suspense></TabsContent>}
+        {isPremium && plan && userId && <TabsContent value="members" className="mt-6"><Suspense fallback={<p role="status" className="py-6 text-muted-foreground">Loading member tools…</p>}><MemberTools userId={userId} /></Suspense></TabsContent>}
       </Tabs>
     </main><MobileNav />
   </div>;

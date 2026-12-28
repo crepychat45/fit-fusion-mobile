@@ -187,7 +187,8 @@ export async function listChatMessages(threadId: string) {
 export async function addChatMessage(input: {
   threadId: string;
   content: string;
-  senderRole: "user" | "assistant" | "system";
+  // The database only accepts "assistant" inside a person's own private AI chat.
+  senderRole: "user" | "assistant";
   senderId?: string | null;
   recipientId?: string | null;
   clientMessageId?: string;
@@ -246,9 +247,8 @@ export async function clearChatThreadMessages(threadId: string) {
 export async function searchChatContacts(query: string, currentUserId: string) {
   const sanitized = query.trim().slice(0, 60);
 
-  // Directory rows are private (presence/last_seen are only visible to actual
-  // chat contacts). Discovery goes through a restricted RPC that returns only
-  // name, username and avatar.
+  // Directory rows are private. The restricted RPC matches partial names only
+  // among people you already chat with; anyone else needs their exact username.
   const { data, error } = await supabase.rpc("search_chat_contacts", {
     _query: sanitized,
   });

@@ -516,7 +516,6 @@ export function AdvancedChatInterface({
     }
     try {
       const thread = await createGroupThread(currentUser, groupName, selected);
-      await addChatMessage({ threadId: thread.id, content: `Group “${thread.title}” created.`, senderRole: "system" });
       await loadThreads(thread.id);
       setShowGroup(false);
       setContacts((prev) => prev.map((contact) => ({ ...contact, selected: false })));
@@ -983,7 +982,8 @@ export function AdvancedChatInterface({
         <DialogContent className="max-w-md">
           <DialogHeader><DialogTitle>Start user-to-user chat</DialogTitle></DialogHeader>
           <div className="space-y-3">
-            <Input value={contactQuery} onChange={(event) => setContactQuery(event.target.value)} placeholder="Search by name or username…" />
+            <Input value={contactQuery} onChange={(event) => setContactQuery(event.target.value)} placeholder="Your contacts, or an exact username…" />
+            <p className="text-xs text-muted-foreground">To find someone new, type their exact username.</p>
             <ScrollArea className="h-72 rounded-md border custom-scrollbar">
               <div className="space-y-1 p-2">
                 {contacts.map((contact) => (
@@ -1004,7 +1004,7 @@ export function AdvancedChatInterface({
           <DialogHeader><DialogTitle>Create encrypted group</DialogTitle></DialogHeader>
           <div className="space-y-3">
             <Input value={groupName} onChange={(event) => setGroupName(event.target.value)} placeholder="Group name" />
-            <Input value={contactQuery} onChange={(event) => setContactQuery(event.target.value)} placeholder="Search members…" />
+            <Input value={contactQuery} onChange={(event) => setContactQuery(event.target.value)} placeholder="Your contacts, or an exact username…" />
             <ScrollArea className="h-64 rounded-md border custom-scrollbar">
               <div className="space-y-1 p-2">
                 {contacts.map((contact) => (

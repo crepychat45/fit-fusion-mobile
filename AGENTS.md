@@ -54,3 +54,6 @@
 - Check the admin password only in the `admin-unlock` function against a server secret, recording a short-lived row the `is_admin*` database functions require; never gate admin access on browser storage or a password in client code.
 
 - Verify admin biometric registration and assertions through WebAuthn in admin-unlock with account/site-bound, single-use challenges; registration requires an active admin unlock and keys invalidate with the admin password, preventing client-only biometric bypasses.
+
+- Compute paid member analyses and exports in the `member-tools` function after it verifies the membership; the browser only renders the response, because tier checks in shipped code can be skipped.
+- Keep admin predicates caller-only and false for disabled profiles, and enforce chat sender, thread-type and membership rules in policies and triggers, because client checks and broad participant policies allowed spoofing.
