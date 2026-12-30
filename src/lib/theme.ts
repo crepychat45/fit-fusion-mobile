@@ -45,9 +45,11 @@ export function resolveTheme(theme: Theme): "light" | "dark" {
 
 /** Apply a theme to <html> without touching storage. */
 export function applyTheme(theme: Theme): "light" | "dark" {
-  const mode = resolveTheme(theme);
-  if (typeof document === "undefined") return mode;
+  if (typeof document === "undefined") return resolveTheme(theme);
   const root = document.documentElement;
+  // A theme that is always light or always dark (Settings → Themes) decides the mode.
+  const forced = root.dataset.designMode;
+  const mode = forced === "light" || forced === "dark" ? forced : resolveTheme(theme);
   root.classList.remove("light", "dark");
   root.classList.add(mode);
   root.style.colorScheme = mode;

@@ -1,18 +1,41 @@
 import { readJson } from "@/lib/safe-storage";
+import { applyTheme, getStoredTheme } from "@/lib/theme";
 
 /** Device copy of the chosen look; the account copy lives in account_settings.live. */
 export const DESIGN_STORAGE_KEY = "fitfusion-design-style";
 export const DESIGN_EVENT = "fitfusion-design-style";
 
+export type DesignGroup = "Classic" | "Glass" | "Light" | "Dark" | "Colour" | "Accessibility";
+/** "auto" follows the light/dark choice; "light" and "dark" themes always use that mode. */
+export type DesignMode = "auto" | "light" | "dark";
+interface DesignStyleDef { id: string; name: string; description: string; group: DesignGroup; mode: DesignMode; glass: boolean }
+const style = <T extends string>(id: T, name: string, group: DesignGroup, mode: DesignMode, glass: boolean, description: string) =>
+  ({ id, name, description, group, mode, glass }) satisfies DesignStyleDef;
+
+export const DESIGN_GROUPS: DesignGroup[] = ["Classic", "Glass", "Light", "Dark", "Colour", "Accessibility"];
+
 export const DESIGN_STYLES = [
-  { id: "standard", name: "Standard", description: "The default FitXFusion look. Your accent colour applies here." },
-  { id: "liquid", name: "Liquid Glass", description: "Cool aqua tones on clear, frosted surfaces." },
-  { id: "opal", name: "Opal Glass", description: "Pearlescent blue and lilac glass with clear, high-contrast text." },
-  { id: "forest", name: "Forest Glass", description: "Deep greens with soft, natural glass." },
-  { id: "premium", name: "Premium Liquid Glass", description: "Rich violet glass with a brighter sheen." },
-  { id: "rose", name: "Rose Quartz Glass", description: "Light blush glass, warm gold glow and crisp dark text." },
-  { id: "twilight", name: "Twilight Rose Glass", description: "Midnight violet glass, rose light and crisp bright text." },
-  { id: "velvet", name: "Red Velvet Glass", description: "Warm crimson tones on smoked glass." },
+  style("standard", "Standard", "Classic", "auto", false, "The default FitXFusion look. Your accent colour applies here."),
+  style("liquid", "Liquid Glass", "Glass", "auto", true, "Cool aqua tones on clear, frosted surfaces."),
+  style("opal", "Opal Glass", "Glass", "auto", true, "Pearlescent blue and lilac glass with clear, high-contrast text."),
+  style("aurora", "Aurora Glass", "Glass", "auto", true, "Teal and violet northern-lights glow behind frosted cards."),
+  style("forest", "Forest Glass", "Glass", "auto", true, "Deep greens with soft, natural glass."),
+  style("premium", "Premium Liquid Glass", "Glass", "auto", true, "Rich violet glass with a brighter sheen."),
+  style("rose", "Rose Quartz Glass", "Glass", "light", true, "Light blush glass, warm gold glow and crisp dark text."),
+  style("twilight", "Twilight Rose Glass", "Glass", "dark", true, "Midnight violet glass, rose light and crisp bright text."),
+  style("velvet", "Red Velvet Glass", "Glass", "auto", true, "Warm crimson tones on smoked glass."),
+  style("smoke", "Smoked Glass", "Glass", "dark", true, "Charcoal smoked glass with a warm amber accent."),
+  style("daylight", "Clean Light", "Light", "light", false, "Bright white pages, solid cards and a clear blue accent."),
+  style("paper", "Warm Paper", "Light", "light", false, "Soft cream pages with warm terracotta, easy on the eyes."),
+  style("mint", "Fresh Mint", "Light", "light", false, "Pale green pages with a deep emerald accent."),
+  style("lavender", "Soft Lavender", "Light", "light", false, "Gentle lilac pages with a rich purple accent."),
+  style("midnight", "Midnight Blue", "Dark", "dark", false, "Deep navy pages with a bright sky-blue accent."),
+  style("amoled", "Pure Black", "Dark", "dark", false, "True black pages that save battery on OLED screens."),
+  style("graphite", "Graphite", "Dark", "dark", false, "Neutral dark grey with an energetic orange accent."),
+  style("neon", "Neon Night", "Dark", "dark", false, "Near-black pages with electric cyan and magenta."),
+  style("sunset", "Sunset", "Colour", "auto", false, "Warm orange and rose. Follows your light or dark mode."),
+  style("ocean", "Ocean", "Colour", "auto", false, "Deep sea blue and teal. Follows your light or dark mode."),
+  style("contrast", "High Contrast", "Accessibility", "auto", false, "Maximum text contrast and strong outlines."),
 ] as const;
 
 export type DesignStyleId = (typeof DESIGN_STYLES)[number]["id"];
@@ -31,6 +54,8 @@ export const DEFAULT_DESIGN_PREFS: DesignPrefs = { style: "standard", animations
 
 export const isDesignStyle = (value: unknown): value is DesignStyleId =>
   typeof value === "string" && DESIGN_STYLES.some(style => style.id === value);
+
+export const designStyleInfo = (id: DesignStyleId) => DESIGN_STYLES.find(style => style.id === id) ?? DESIGN_STYLES[0];
 
 /** Keep only known fields with valid values; anything else falls back to the default. */
 export function sanitizeDesignPrefs(input: unknown): DesignPrefs {
@@ -64,7 +89,13 @@ export function readDesignPrefs(): DesignPrefs {
 
 /** Put the look on the page. Every screen reads these attributes through CSS. */
 export function applyDesignPrefs(prefs: DesignPrefs, root: HTMLElement = document.documentElement) {
+  const info = designStyleInfo(prefs.style);
   root.dataset.design = prefs.style;
+  root.dataset.designKind = prefs.style === "standard" ? "standard" : info.glass ? "glass" : "solid";
+  // Always-light and always-dark themes set the page mode too, so every screen's
+  // light/dark styling agrees with the theme's colours.
+  if (info.mode === "auto") delete root.dataset.designMode; else root.dataset.designMode = info.mode;
+  if (typeof document !== "undefined" && root === document.documentElement) applyTheme(getStoredTheme());
   root.dataset.ambient = prefs.ambient ? "on" : "off";
   root.dataset.glassBlur = prefs.blur ? "on" : "off";
   root.classList.toggle("ff-reduce-motion", !prefs.animations);
