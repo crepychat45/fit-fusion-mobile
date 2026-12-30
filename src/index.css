@@ -1637,6 +1637,7 @@ html[data-design]:not([data-design="standard"]) :is(.card-premium, .liquid-glass
   backdrop-filter: blur(16px) saturate(1.25);
   transition: box-shadow 220ms ease, border-color 220ms ease, transform 220ms ease;
 }
+html[data-design]:not([data-design="standard"])[data-glass-blur="off"] :is(.card-premium, .liquid-glass, .liquid-glass-strong, .liquid-glass-subtle),
 html[data-glass-blur="off"] :is(.card-premium, .liquid-glass, .liquid-glass-strong, .liquid-glass-subtle) {
   -webkit-backdrop-filter: none; backdrop-filter: none; background: hsl(var(--card) / 0.97);
 }

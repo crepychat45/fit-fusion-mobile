@@ -4,8 +4,8 @@ import { applyDesignPrefs, DEFAULT_DESIGN_PREFS, DESIGN_STORAGE_KEY, readDesignP
 describe("design style", () => {
   beforeEach(() => { localStorage.clear(); resetDesignPrefsCache(); document.documentElement.className = ""; });
 
-  it("offers the four glass designs and rejects unknown ones", () => {
-    for (const style of ["liquid", "forest", "premium", "velvet", "rose", "twilight"]) expect(sanitizeDesignPrefs({ style }).style).toBe(style);
+  it("offers the supported glass designs and rejects unknown ones", () => {
+    for (const style of ["liquid", "opal", "forest", "premium", "velvet", "rose", "twilight"]) expect(sanitizeDesignPrefs({ style }).style).toBe(style);
     expect(sanitizeDesignPrefs({ style: "neon", animations: "yes" })).toEqual(DEFAULT_DESIGN_PREFS);
   });
 

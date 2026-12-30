@@ -1,3 +1,9 @@
+# Shared glass UI refresh
+- [x] Add optional Opal Glass with light/dark palettes and a live Settings preview
+- [x] Refine shared frosted cards, readable title spacing, reflections and short entrance motion
+- [x] Preserve motion/blur controls; fix blur-off CSS priority and keep button label contrast
+- [x] Verify fully loaded Home, Workouts, Progress, Profile, Chat and Settings at 360/1280px; no overflow or page errors; 172 tests pass
+
 # Admin biometrics and rose glass upgrade
 - [x] Server-verified WebAuthn registration/unlock, administrator-only keys and single-use challenges
 - [x] Two unlock methods and registered-device management
