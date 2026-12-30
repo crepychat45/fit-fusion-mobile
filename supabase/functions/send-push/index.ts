@@ -2,6 +2,7 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 import { z } from "npm:zod@3.23.8";
+import { isAllowedPushEndpoint } from "./endpoint.ts";
 
 const Body = z.object({
   title: z.string().trim().min(1).max(120),
@@ -57,6 +58,11 @@ Deno.serve(async (req) => {
     const stale: string[] = [];
     await Promise.all(
       (subs ?? []).map(async (s) => {
+        // Never contact an address that is not a known push service; drop the row instead.
+        if (!isAllowedPushEndpoint(s.endpoint)) {
+          stale.push(s.id);
+          return;
+        }
         if (s.endpoint.startsWith("fcm:")) {
           const lovableKey = Deno.env.get("LOVABLE_API_KEY");
           const fcmKey = Deno.env.get("FIREBASE_MESSAGING_API_KEY");

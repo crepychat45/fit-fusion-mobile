@@ -57,3 +57,4 @@
 
 - Compute paid member analyses and exports in the `member-tools` function after it verifies the membership; the browser only renders the response, because tier checks in shipped code can be skipped.
 - Keep admin predicates caller-only and false for disabled profiles, and enforce chat sender, thread-type and membership rules in policies and triggers, because client checks and broad participant policies allowed spoofing.
+- Deliver push only to allow-listed push-service hosts, enforced by both the push_subscriptions constraint and send-push, because users write their own subscription rows and could otherwise aim server requests anywhere.

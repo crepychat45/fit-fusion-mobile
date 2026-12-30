@@ -64,6 +64,13 @@
       "when": 1798423451583,
       "tag": "0008_harden_admin_and_chat_access",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798619128604,
+      "tag": "0009_restrict_push_subscription_endpoints",
+      "breakpoints": true
     }
   ]
 }
