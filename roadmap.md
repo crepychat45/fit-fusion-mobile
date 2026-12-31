@@ -226,3 +226,10 @@ AI personalized reports/quotas; set/weight logging and advanced training structu
 - [x] Single account-synced design consumer and unified older motion switches
 - [x] Verify navigation, immediate changes, reload and second-device sync
 - [x] Fix the membership clock update loop that stalled Premium Back; regression tests added
+
+## December 30 — Themes and live security
+- [x] Add 21 coordinated themes in the Settings Themes tab
+- [x] Keep shared account sync, and align always-light/dark themes with all screens
+- [x] Use verified account checks and existing live security activity, not stored security claims
+- [ ] Verify themes, sync and security screen on desktop/mobile
+- [ ] All requested security areas: account MFA, live activity and verified admin controls

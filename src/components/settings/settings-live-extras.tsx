@@ -13,6 +13,7 @@ import { useWorkoutPrefs } from "@/hooks/use-workout-prefs";
 import { buzz, listVoices, onVoicesChanged, playTone, primeAudio, speak, speechSupported, stopSpeaking, vibrationSupported } from "@/lib/voice-coach";
 import { supabase } from "@/integrations/supabase/client";
 import { useCloudSettingsGroup as useCloudGroup, type CloudGroupState as SyncState } from "@/hooks/use-cloud-settings-group";
+import { SecurityActivity } from "@/components/security/security-activity";
 import { runSecurityChecks, type SecurityCheck } from "@/lib/security-checks";
 import { CheckCircle2, XCircle, ShieldCheck, LogOut, KeyRound, History, Radio, Moon, BellRing, Dumbbell, HardDrive, Loader2, Cloud, CloudOff } from "lucide-react";
 
@@ -44,29 +45,38 @@ export function SecurityLiveCenter() {
   const [checks, setChecks] = useState<SecurityCheck[]>([]);
   const [score, setScore] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
-  const [history, setHistory] = useState<{ event_name: string; created_at: string }[]>([]);
+  const [checkError, setCheckError] = useState(false);
+  const [checkedAt, setCheckedAt] = useState<string | null>(null);
   const [pw, setPw] = useState({ current: "", next: "", confirm: "" });
 
+  const scanVersion = useRef(0);
   const scan = useCallback(async () => {
+    const version = ++scanVersion.current;
     setBusy(true);
-    const r = await runSecurityChecks();
-    setChecks(r.checks);
-    setScore(r.score);
-    setBusy(false);
+    try {
+      const r = await runSecurityChecks();
+      if (version !== scanVersion.current) return;
+      setChecks(r.checks); setScore(r.score); setCheckError(false);
+      setCheckedAt(new Date().toLocaleTimeString());
+    } catch {
+      if (version === scanVersion.current) { setChecks([]); setScore(null); setCheckError(true); }
+    } finally { if (version === scanVersion.current) setBusy(false); }
   }, []);
 
   useEffect(() => {
-    scan();
-    supabase.auth.getUser().then(async ({ data }) => {
-      if (!data.user) return;
-      const { data: rows } = await supabase
-        .from("analytics_events")
-        .select("event_name,created_at")
-        .eq("user_id", data.user.id)
-        .order("created_at", { ascending: false })
-        .limit(8);
-      setHistory(rows ?? []);
-    });
+    void scan();
+    const refresh = () => { if (document.visibilityState !== "hidden") void scan(); };
+    // Run outside the auth callback: awaiting auth methods inside it can deadlock.
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(() => queueMicrotask(refresh));
+    window.addEventListener("focus", refresh);
+    window.addEventListener("online", refresh);
+    window.addEventListener("offline", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      ++scanVersion.current; subscription.unsubscribe();
+      window.removeEventListener("focus", refresh); window.removeEventListener("online", refresh); window.removeEventListener("offline", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
   }, [scan]);
 
   const signOut = async (scope: "others" | "global") => {
@@ -92,7 +102,7 @@ export function SecurityLiveCenter() {
     <Card className="liquid-glass">
       <CardHeader>
         <CardTitle className="flex items-center gap-2"><ShieldCheck className="h-5 w-5 text-primary" />Live Security Check</CardTitle>
-        <CardDescription>Real checks on this device and account. Nothing here is estimated.</CardDescription>
+        <CardDescription>Verified account and browser checks. Refreshes when sign-in or connection changes and when you return. This is a checklist, not a security audit.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
         <div className="flex items-center gap-3">
@@ -100,6 +110,7 @@ export function SecurityLiveCenter() {
           <Progress value={score ?? 0} className="h-2 flex-1" />
           <Button size="sm" variant="outline" onClick={scan} disabled={busy}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Re-check"}</Button>
         </div>
+        <p role="status" aria-label="Security check status" className="text-xs text-muted-foreground">{checkError ? "Account checks could not be completed. Reconnect and re-check." : busy ? "Verifying account and device…" : checkedAt ? `Checked at ${checkedAt} · ${checks.filter(c => c.passed).length} of ${checks.length} checks passed` : "Not checked yet"}</p>
         <ul className="space-y-2">
           {checks.map((c) => (
             <li key={c.id} className="flex items-start gap-2 text-sm">
@@ -110,7 +121,6 @@ export function SecurityLiveCenter() {
         </ul>
 
         <div className="grid sm:grid-cols-2 gap-2">
-          <Button variant="outline" onClick={() => signOut("others")}><LogOut className="h-4 w-4 mr-2" />Sign out other devices</Button>
           <Button variant="destructive" onClick={() => signOut("global")}><LogOut className="h-4 w-4 mr-2" />Sign out everywhere</Button>
         </div>
 
@@ -122,19 +132,7 @@ export function SecurityLiveCenter() {
           <Button onClick={changePassword} disabled={!pw.current || !pw.next} className="w-full">Update password</Button>
         </div>
 
-        <div className="space-y-1">
-          <p className="text-sm font-medium flex items-center gap-2"><History className="h-4 w-4" />Recent account activity</p>
-          {history.length === 0 ? (
-            <p className="text-xs text-muted-foreground">No recorded activity yet.</p>
-          ) : (
-            history.map((h, i) => (
-              <div key={i} className="flex justify-between text-xs border-b border-border/40 py-1">
-                <span>{h.event_name.replace(/_/g, " ")}</span>
-                <span className="text-muted-foreground">{new Date(h.created_at).toLocaleString()}</span>
-              </div>
-            ))
-          )}
-        </div>
+        <SecurityActivity />
       </CardContent>
     </Card>
   );

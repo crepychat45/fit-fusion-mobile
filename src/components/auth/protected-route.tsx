@@ -1,6 +1,7 @@
-import React, { useEffect } from "react";
+import React from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useEnhancedAuth } from "@/hooks/use-enhanced-auth";
+import { AccountMfaGate } from "@/components/security/account-mfa-panel";
 import { LoadingSpinner } from "@/components/common/loading-spinner";
 
 interface ProtectedRouteProps {
@@ -28,5 +29,5 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
     return <Navigate to="/auth" state={{ from: location }} replace />;
   }
 
-  return <>{children}</>;
+  return <AccountMfaGate userId={user.id}>{children}</AccountMfaGate>;
 }

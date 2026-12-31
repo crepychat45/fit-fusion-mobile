@@ -1,18 +1,5 @@
-// Real, working "Advanced Authentication" panel for the Settings → Security tab.
-//
-// - Two-Factor Authentication (TOTP, RFC 6238): generates a per-user secret,
-//   renders the otpauth QR, verifies the 6-digit code before flipping the switch.
-// - Biometric / Passkey (WebAuthn): enrols a real platform authenticator
-//   (Touch ID / Face ID / Windows Hello / Android biometrics), stores the
-//   credential in the encrypted passkey vault, tests it, and enables
-//   conditional-UI autofill for future sign-ins when supported.
-// - Passwordless Login (Magic Link): sends a real Supabase OTP email to the
-//   signed-in user's address, redirecting back to /auth-callback.
-//
-// State flags are written to `fitfusion-*` localStorage keys and therefore
-// automatically synced to public.user_settings.local_kv via the cloud mirror
-// (see src/utils/local-storage-sync.ts) — so toggles persist across refresh,
-// logout, force-close and different devices.
+import { AccountMfaPanel } from "@/components/security/account-mfa-panel";
+// Account MFA uses Lovable Cloud; device passkeys and magic-link controls remain separate.
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -44,12 +31,6 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  buildOtpAuthUrl,
-  generateTOTP,
-  randomBase32Secret,
-  verifyTOTP,
-} from "@/lib/totp";
-import {
   enrollPasskey,
   verifyPasskey,
   getDefaultPasskey,
@@ -58,8 +39,6 @@ import {
   PasskeyError,
 } from "@/lib/passkey-manager";
 
-const LS_2FA_ENABLED = "fitfusion-security-2fa-enabled";
-const LS_2FA_SECRET = "fitfusion-security-2fa-secret";
 const LS_PASSKEY_ENABLED = "fitfusion-security-passkey-enabled";
 const LS_MAGIC_ENABLED = "fitfusion-security-magiclink-enabled";
 const LS_MAGIC_LAST_SENT = "fitfusion-security-magiclink-sent-at";
@@ -84,257 +63,6 @@ function useCurrentUser() {
     };
   }, []);
   return { email, userId };
-}
-
-/* --------------------------------- 2FA ---------------------------------- */
-
-function TwoFactorCard() {
-  const { toast } = useToast();
-  const { email } = useCurrentUser();
-  const [enabled, setEnabled] = useState(
-    () => localStorage.getItem(LS_2FA_ENABLED) === "1",
-  );
-  const [setupSecret, setSetupSecret] = useState<string | null>(null);
-  const [code, setCode] = useState("");
-  const [verifying, setVerifying] = useState(false);
-  const [liveCode, setLiveCode] = useState("------");
-  const [tick, setTick] = useState(0);
-
-  useEffect(() => {
-    const t = setInterval(() => setTick((v) => v + 1), 1000);
-    return () => clearInterval(t);
-  }, []);
-
-  useEffect(() => {
-    (async () => {
-      const secret = enabled
-        ? localStorage.getItem(LS_2FA_SECRET)
-        : setupSecret;
-      if (!secret) return setLiveCode("------");
-      setLiveCode(await generateTOTP(secret));
-    })();
-  }, [tick, enabled, setupSecret]);
-
-  const otpauthUrl = useMemo(
-    () =>
-      setupSecret
-        ? buildOtpAuthUrl(email || "user", "FitFusion", setupSecret)
-        : "",
-    [setupSecret, email],
-  );
-
-  const qrSrc = useMemo(
-    () =>
-      otpauthUrl
-        ? `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(otpauthUrl)}`
-        : "",
-    [otpauthUrl],
-  );
-
-  const secondsLeft = 30 - (Math.floor(Date.now() / 1000) % 30);
-
-  const beginSetup = () => {
-    setSetupSecret(randomBase32Secret(20));
-    setCode("");
-  };
-
-  const cancelSetup = () => {
-    setSetupSecret(null);
-    setCode("");
-  };
-
-  const verifyAndEnable = async () => {
-    if (!setupSecret) return;
-    setVerifying(true);
-    try {
-      const ok = await verifyTOTP(setupSecret, code, 1);
-      if (!ok) {
-        toast({
-          title: "Invalid code",
-          description:
-            "The 6-digit code did not match. Wait for the next refresh and try again.",
-          variant: "destructive",
-        });
-        return;
-      }
-      localStorage.setItem(LS_2FA_SECRET, setupSecret);
-      localStorage.setItem(LS_2FA_ENABLED, "1");
-      setEnabled(true);
-      setSetupSecret(null);
-      setCode("");
-      toast({
-        title: "Two-factor authentication enabled",
-        description:
-          "Codes from your authenticator app will now be required at sign-in.",
-      });
-    } finally {
-      setVerifying(false);
-    }
-  };
-
-  const disable = () => {
-    localStorage.removeItem(LS_2FA_SECRET);
-    localStorage.setItem(LS_2FA_ENABLED, "0");
-    setEnabled(false);
-    toast({
-      title: "Two-factor authentication disabled",
-      description: "Your account is no longer requiring TOTP codes.",
-    });
-  };
-
-  const copySecret = async (value: string) => {
-    try {
-      await navigator.clipboard.writeText(value);
-      toast({ title: "Copied", description: "Secret copied to clipboard." });
-    } catch {
-      /* clipboard blocked */
-    }
-  };
-
-  return (
-    <Card className="border-primary/10 bg-card/60 backdrop-blur-xl">
-      <CardHeader className="pb-3">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="rounded-xl bg-primary/10 p-2 text-primary">
-              <KeyRound className="h-5 w-5" />
-            </div>
-            <div>
-              <CardTitle className="text-base">
-                Two-Factor Authentication
-              </CardTitle>
-              <CardDescription className="text-xs">
-                Time-based codes from Google Authenticator, 1Password, Authy…
-              </CardDescription>
-            </div>
-          </div>
-          <Badge
-            variant={enabled ? "default" : "secondary"}
-            className="shrink-0"
-          >
-            {enabled ? (
-              <>
-                <CheckCircle2 className="mr-1 h-3 w-3" /> Active
-              </>
-            ) : (
-              "Off"
-            )}
-          </Badge>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {!enabled && !setupSecret && (
-          <Button onClick={beginSetup} className="w-full">
-            <Sparkles className="mr-2 h-4 w-4" /> Set up authenticator
-          </Button>
-        )}
-
-        <AnimatePresence>
-          {setupSecret && (
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              className="space-y-4 rounded-xl border border-primary/20 bg-primary/5 p-4"
-            >
-              <div className="flex flex-col items-center gap-2">
-                <img
-                  src={qrSrc}
-                  alt="Scan this QR with your authenticator app"
-                  className="h-44 w-44 rounded-lg bg-white p-2 shadow"
-                  loading="lazy"
-                />
-                <p className="text-center text-xs text-muted-foreground">
-                  Scan with your authenticator app, or copy the secret below.
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2 rounded-lg bg-background/60 p-2 font-mono text-xs">
-                <span className="truncate">{setupSecret}</span>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="ml-auto h-7 w-7"
-                  onClick={() => copySecret(setupSecret)}
-                >
-                  <Copy className="h-3.5 w-3.5" />
-                </Button>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="totp-code" className="text-xs">
-                  Enter the 6-digit code from your app
-                </Label>
-                <Input
-                  id="totp-code"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  placeholder="123 456"
-                  value={code}
-                  onChange={(e) =>
-                    setCode(e.target.value.replace(/\D/g, "").slice(0, 6))
-                  }
-                  maxLength={6}
-                  className="text-center text-lg tracking-widest"
-                />
-                <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-                  <span className="flex items-center gap-1">
-                    <Timer className="h-3 w-3" /> refreshes in {secondsLeft}s
-                  </span>
-                  <span>current preview: {liveCode}</span>
-                </div>
-              </div>
-
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  className="flex-1"
-                  onClick={cancelSetup}
-                  disabled={verifying}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  className="flex-1"
-                  onClick={verifyAndEnable}
-                  disabled={verifying || code.length !== 6}
-                >
-                  {verifying ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    "Verify & enable"
-                  )}
-                </Button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {enabled && !setupSecret && (
-          <div className="space-y-3 rounded-xl border border-green-500/20 bg-green-500/5 p-3 text-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-muted-foreground">Live code preview</span>
-              <span className="font-mono text-base tracking-widest">
-                {liveCode}
-              </span>
-            </div>
-            <div className="text-xs text-muted-foreground">
-              Refreshes in {secondsLeft}s. Use it to confirm your authenticator
-              app is in sync.
-            </div>
-            <Button
-              variant="outline"
-              className="w-full"
-              onClick={disable}
-              size="sm"
-            >
-              Turn off two-factor authentication
-            </Button>
-          </div>
-        )}
-      </CardContent>
-    </Card>
-  );
 }
 
 /* -------------------------- Passkey / Biometric ------------------------- */
@@ -701,7 +429,7 @@ export function AdvancedAuthentication() {
           Advanced Authentication
         </h3>
       </div>
-      <TwoFactorCard />
+      <AccountMfaPanel />
       <PasskeyCard />
       <PasswordlessCard />
     </motion.div>

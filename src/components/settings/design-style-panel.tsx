@@ -6,24 +6,25 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { useDesignPrefs } from "@/hooks/use-design-prefs";
-import { DESIGN_STYLES } from "@/lib/design-style";
+import { DESIGN_STYLES, DESIGN_GROUPS, designStyleInfo } from "@/lib/design-style";
 
 export function DesignStylePanel() {
   const { prefs, update } = useDesignPrefs();
   const { sync, retry } = useDesignSync();
-  const glass = prefs.style !== "standard";
+  const info = designStyleInfo(prefs.style);
+  const glass = info.glass;
 
   return (
     <Card id="design-style">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2"><Layers className="h-5 w-5 text-primary" />Design style</CardTitle>
-        <CardDescription>Pick a look. It changes every page straight away, works in light and dark mode, and is saved to your account.</CardDescription>
+        <CardTitle className="flex items-center gap-2"><Layers className="h-5 w-5 text-primary" />Themes</CardTitle>
+        <CardDescription>Choose from 21 themes. Your choice applies to every page, tab and the admin panel immediately, and syncs to your account.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
-        <div className="glass-preview rounded-2xl border p-4 sm:p-5" aria-label="Glass design preview">
+        <div className="glass-preview rounded-2xl border p-4 sm:p-5" aria-label="Theme preview">
           <span className="text-xs font-semibold uppercase tracking-widest text-primary">Live preview</span>
-          <p className="mt-2 text-lg font-semibold text-card-foreground">Clear text. A softer glass finish.</p>
-          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Frosted cards, subtle reflections and gentle motion follow your chosen design across the app.</p>
+          <p className="mt-2 text-lg font-semibold text-card-foreground">Your app. Your atmosphere.</p>
+          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Readable text, coordinated colours and gentle motion follow your chosen theme across the app.</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <span className="rounded-full border border-border bg-card/90 px-3 py-1 text-xs font-medium text-card-foreground">{DESIGN_STYLES.find(style => style.id === prefs.style)?.name}</span>
             <span className="rounded-full border border-border bg-card/90 px-3 py-1 text-xs text-muted-foreground">{prefs.animations ? "Motion on" : "Still interface"}</span>
@@ -33,8 +34,12 @@ export function DesignStylePanel() {
           {sync === "saved" ? "Saved to your account · other devices update live" : sync === "saving" ? "Saving to your account…" : sync === "loading" ? "Loading your account design…" : sync === "signed-out" ? "Saved on this device · sign in to sync" : "Applied on this device. Account sync failed."}
           {sync === "error" && <Button variant="ghost" size="sm" onClick={retry}>Retry design sync</Button>}
         </div>
-        <div role="radiogroup" aria-label="Design style" className="grid gap-3 sm:grid-cols-2">
-          {DESIGN_STYLES.map(style => {
+        <p className="text-sm text-muted-foreground">{info.mode === "auto" ? "This theme follows your Light / Dark / System setting below." : `This theme always uses ${info.mode} mode. Choose a Classic, Colour or adaptive Glass theme to follow your mode setting.`}</p>
+        <div role="radiogroup" aria-label="Themes" className="space-y-6">
+          {DESIGN_GROUPS.map(group => <div key={group} className="space-y-3">
+          <h3 className="text-sm font-semibold tracking-wide text-foreground">{group}</h3>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {DESIGN_STYLES.filter(style => style.group === group).map(style => {
             const selected = prefs.style === style.id;
             return (
               <button
@@ -52,12 +57,14 @@ export function DesignStylePanel() {
                 <span data-design-swatch={style.id} aria-hidden className="design-swatch h-11 w-11 shrink-0 rounded-md border border-border" />
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-medium">{style.name}</span>
-                  <span className="block text-xs text-muted-foreground">{style.description}</span>
+                  <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">{style.description}</span>
+                  <span className="mt-2 block text-xs font-medium text-primary">{style.mode === "auto" ? "Light & dark" : `${style.mode === "light" ? "Light" : "Dark"} mode`}{selected ? " · Applied" : ""}</span>
                 </span>
                 {selected && <Check className="h-4 w-4 shrink-0 text-primary" aria-hidden />}
               </button>
             );
           })}
+          </div></div>)}
         </div>
 
         <div className="space-y-2">
@@ -71,7 +78,7 @@ export function DesignStylePanel() {
           <div className="flex items-center justify-between gap-4 rounded-lg border border-border p-3">
             <div>
               <Label htmlFor="design-ambient" className="flex items-center gap-2"><Waves className="h-4 w-4" />Moving background glow</Label>
-              <p className="mt-1 text-xs text-muted-foreground">{glass ? "A slow colour wash behind pages. Needs Animation effects on to move." : "Available with a glass design."}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{glass ? "A slow colour wash behind pages. Needs Animation effects on to move." : "Choose a Glass theme to use ambient glow."}</p>
             </div>
             <Switch id="design-ambient" checked={prefs.ambient} disabled={!glass} onCheckedChange={ambient => update({ ambient })} />
           </div>
@@ -80,7 +87,7 @@ export function DesignStylePanel() {
               <Label htmlFor="design-blur" className="flex items-center gap-2"><Sparkles className="h-4 w-4" />Frosted glass blur</Label>
               <p className="mt-1 text-xs text-muted-foreground">Blurs what is behind cards. Turn off if scrolling feels slow on your phone.</p>
             </div>
-            <Switch id="design-blur" checked={prefs.blur} onCheckedChange={blur => update({ blur })} />
+            <Switch id="design-blur" disabled={!glass} checked={prefs.blur} onCheckedChange={blur => update({ blur })} />
           </div>
         </div>
       </CardContent>

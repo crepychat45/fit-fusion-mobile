@@ -1,7 +1,7 @@
 import { CoachTrainingLinks } from "@/components/coach-training-links";
 import { SettingsTransferPanel, PushDevicePanel } from "@/components/extras/page-toolkits";
 import React, { lazy, Suspense, useState, useEffect } from "react";
-import { Tabs, TabsContent } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { localAppDataKeys, resolveSettingsTab } from "@/lib/settings-sections";
 import { HISTORY_EVENT } from "@/lib/workout-history";
 import { CUSTOM_EVENT } from "@/lib/custom-workouts";
@@ -433,8 +433,14 @@ export function SettingsContainer() {
 
             <TabsContent value="display" className="mt-0">
               <div className="space-y-6">
-                <L><DesignStylePanel /></L>
-                <L><AppearancePanel /></L>
+                <Tabs defaultValue="themes">
+                  <TabsList aria-label="Appearance options" className="mb-4">
+                    <TabsTrigger value="themes">Themes</TabsTrigger>
+                    <TabsTrigger value="preferences">Appearance preferences</TabsTrigger>
+                  </TabsList>
+                  <TabsContent value="themes"><L><DesignStylePanel /></L></TabsContent>
+                  <TabsContent value="preferences"><L><AppearancePanel /></L></TabsContent>
+                </Tabs>
                 <L><DisplaySettings /></L>
                 <L><DisplayExtras /></L>
                 <L><DisplayProExtras /></L>
