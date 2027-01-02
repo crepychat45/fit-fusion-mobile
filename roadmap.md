@@ -231,5 +231,6 @@ AI personalized reports/quotas; set/weight logging and advanced training structu
 - [x] Add 21 coordinated themes in the Settings Themes tab
 - [x] Keep shared account sync, and align always-light/dark themes with all screens
 - [x] Use verified account checks and existing live security activity, not stored security claims
-- [ ] Verify themes, sync and security screen on desktop/mobile
-- [ ] All requested security areas: account MFA, live activity and verified admin controls
+- [x] Verify all themes, live sync in independent browsers, reload/navigation and desktop/mobile security screens
+- [x] All requested security areas: account MFA, live activity and verified admin controls (183 tests passed; review clean)
+- [ ] Real authenticator enrollment and administrator biometric use — needs the user’s authenticator/device and administrator access; no real account factor was created during checks

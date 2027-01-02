@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { applyDesignPrefs, DEFAULT_DESIGN_PREFS, DESIGN_STORAGE_KEY, readDesignPrefs, resetDesignPrefsCache, sanitizeDesignPrefs, writeDesignPrefs } from "./design-style";
 
 describe("design style", () => {
-  beforeEach(() => { localStorage.clear(); resetDesignPrefsCache(); document.documentElement.className = ""; });
+  beforeEach(() => { localStorage.clear(); resetDesignPrefsCache(); document.documentElement.className = ""; delete document.documentElement.dataset.designMode; });
 
   it("offers the supported glass designs and rejects unknown ones", () => {
     for (const style of ["liquid", "opal", "forest", "premium", "velvet", "rose", "twilight"]) expect(sanitizeDesignPrefs({ style }).style).toBe(style);
